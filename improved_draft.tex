@@ -1,0 +1,560 @@
+% IMPROVEMENTS TO YOUR LATEX DRAFT
+% Key changes made:
+% 1. Fixed typos (structural -> Structural, utilzied -> utilized, grap -> graph)
+% 2. Added missing Project 1 network analysis results section
+% 3. Added figure placeholders with proper captions
+% 4. Improved flow between network analysis (Project 1) and GNN prediction (Project 2)
+% 5. Added missing references to community analysis tables
+% 6. Improved abstract consistency
+
+%%
+%% This is file `sample-sigconf-authordraft.tex',
+%% generated with the docstrip utility.
+%%
+\documentclass[sigconf]{acmart}
+
+\usepackage{tabularx}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\setcopyright{acmlicensed}
+\copyrightyear{2025}
+\acmYear{2025}
+\acmDOI{XXXXXXX.XXXXXXX}
+\acmConference[Student Research Paper]{University of South Florida Project Report}{Fall 2025}{Tampa, FL, USA}
+\acmISBN{978-1-4503-XXXX-X/2025/06}
+
+\begin{document}
+
+\title{Network Analysis of Care Pathways in Hospital EHR Data:\\
+Structural Differences Between Readmitted and Non-Readmitted Cohorts}
+
+\author{Alejandro Delgado}
+\email{alejandrodel@usf.edu}
+\orcid{1234-5678-9012}
+\affiliation{%
+  \institution{University of South Florida}
+  \city{Tampa}
+  \state{Florida}
+  \country{USA}
+}
+
+\author{Shalini Kamble}
+\email{shalinikamble@usf.edu}
+\affiliation{\institution{University of South Florida}\city{Tampa}\state{Florida}\country{USA}}
+
+\author{Srinija Pagidyala}
+\email{srinijapagidyala@usf.edu}
+\affiliation{\institution{University of South Florida}\city{Tampa}\state{Florida}\country{USA}}
+
+\author{Laasya Chenchala}
+\email{laasyac@usf.edu}
+\affiliation{\institution{University of South Florida}\city{Tampa}\state{Florida}\country{USA}}
+
+\renewcommand{\shortauthors}{Delgado et al.}
+
+\begin{abstract}
+  Unplanned hospital readmissions represent a critical failure in healthcare delivery, serving as a primary indicator of care quality and resource utilization. Traditional machine learning models often treat patient history as static, independent vectors, failing to capture the complex relational structure of medical events. In this study, we developed a graph-based deep learning pipeline to predict 30-day readmission risk using Electronic Health Record (EHR) data from the OMOP Common Data Model. We constructed a heterogeneous graph linking 1,291 patients to 6,107 diagnoses and 5,701 procedures, and compared the performance of four Graph Neural Network (GNN) architectures against non-graph baselines. Graph-based models substantially outperformed baselines: GCN achieved 72.9\% accuracy and 0.827 ROC-AUC, improving accuracy by 4.9\% over Logistic Regression (from 68.0\%) and ROC-AUC by 7.7\% (from 0.750). Per-class analysis revealed balanced performance (precision/recall $\approx$ 0.76/0.71) despite 55:45 class imbalance. Feature ablation demonstrated that aggregate utilization metrics (visit density, events per visit) drove predictions more than diagnosis-specific features. Error analysis identified a conservative false-positive bias (3:1 FP:FN ratio), with the model struggling on moderate-utilization patients. Network analysis revealed higher modularity in non-readmitted patients (0.344 vs. 0.269), suggesting more cohesive care organization in successful discharge outcomes.
+\end{abstract}
+
+\begin{CCSXML}
+  <ccs2012>
+  <concept>
+  <concept_id>10002951.10003260.10003277</concept_id>
+  <concept_desc>Information systems~Data analytics</concept_desc>
+  <concept_significance>300</concept_significance>
+  </concept>
+  <concept>
+  <concept_id>10003752.10003790.10003797</concept_id>
+  <concept_desc>Mathematics of computing~Graph theory</concept_desc>
+  <concept_significance>300</concept_significance>
+  </concept>
+  <concept>
+  <concept_id>10010147.10010257.10010293.10010294</concept_id>
+  <concept_desc>Computing methodologies~Network analysis</concept_desc>
+  <concept_significance>200</concept_significance>
+  </concept>
+  </ccs2012>
+\end{CCSXML}
+
+\ccsdesc[300]{Information systems~Data analytics}
+\ccsdesc[300]{Mathematics of computing~Graph theory}
+\ccsdesc[200]{Computing methodologies~Network analysis}
+
+\keywords{Electronic Health Records, Graph Neural Networks, Readmission Prediction, Network Analysis, Care Pathways, Bipartite Graphs, Healthcare Analytics}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{Motivation}
+Hospital readmissions impose a substantial clinical and economic burden on healthcare systems. Identifying patients at high risk of readmission allows for targeted interventions, such as improved discharge planning or home health support. However, clinical data is inherently relational; a patient's risk is defined not just by a list of codes, but by the structural interdependencies between their diagnoses, procedures, and the temporal density of their visits. Traditional machine learning models often treat patient history as static, independent feature vectors, failing to capture the complex relational structure of medical events that unfolds across multiple encounters.
+
+Modern healthcare generates vast streams of digital data through Electronic Health Records (EHRs), offering new opportunities to study readmission patterns through the lens of network science and graph-based deep learning. Network analysis offers a powerful framework to model care as a relational process, enabling quantification of global properties such as density and connectivity, identification of central clinical concepts, and detection of communities of conditions and interventions.
+
+\subsection{Research Questions}
+This project investigates the following research questions:
+\begin{enumerate}
+  \item \emph{How do diagnosis–procedure care pathways differ in structural topology and organization between patients who are readmitted within 30 days and those who are not?}
+  \item \emph{Can Graph Neural Networks (GNNs) leverage the structural topology of patient-diagnosis-procedure graphs to predict 30-day readmission risk more effectively than baseline graph configurations?}
+\end{enumerate}
+Specifically, we aim to quantify the impact of different edge definitions (medical vs. patient-similarity) and feature sets (rich temporal vs. simple one-hot) on model convergence and predictive accuracy.
+
+\subsection{Contributions}
+We implement a comprehensive GNN pipeline for tabular EHR data from the OMOP Common Data Model. Our specific contributions include:
+\begin{itemize}
+    \item \textbf{Graph Construction:} A reproducible methodology for converting relational OMOP tables into a heterogeneous graph with ``rich'' temporal node features, including diagnosis counts, procedure counts, visit density, and temporal span metrics.
+    \item \textbf{Architecture Comparison:} An empirical evaluation of four GNN architectures (GCN, GraphSAGE, GAT, R-GCN) using stratified splitting and class balancing on 1,291 labeled patients.
+    \item \textbf{Experimental Analysis:} A quantitative ablation study measuring the marginal contribution of engineered features versus graph topology (direct medical edges vs. patient-similarity edges).
+\end{itemize}
+
+Prior work has utilized network analysis to uncover patterns in EHRs, including temporal graph analysis \cite{booth2024}, patient journey mapping via process mining \cite{arias2020}, clinical pathway mining \cite{li2024}, and readmission prediction \cite{almeida2025}.
+
+\section{Graph Construction}
+
+\subsection{Dataset and Preprocessing}
+We utilized a subset of the OMOP Common Data Model, specifically the \texttt{condition\_occurrence}, \texttt{procedure\_occurrence}, and \texttt{visit\_occurrence} tables. To focus on high-acuity events, we filtered the dataset to include only inpatient visits (\texttt{visit\_concept\_id = 9201}).
+
+The classification target was defined as a binary label:
+\begin{itemize}
+    \item \textbf{Class 1 (Readmitted):} Patients with a subsequent inpatient admission within 30 days of discharge.
+    \item \textbf{Class 0 (Non-Readmitted):} Patients with no subsequent inpatient admission within the 30-day window.
+\end{itemize}
+
+The final dataset comprises 1,291 labeled patients (581 readmitted, 710 non-readmitted), 6,107 unique diagnosis concepts, and 5,701 unique procedure concepts. Concepts observed in fewer than five patients (\texttt{MIN\_PATIENT\_COUNT = 5}) were filtered to prevent rare codes from introducing noise.
+
+\begin{table}[htbp]
+  \caption{Cohort summary for network analysis and GNN training.}
+  \label{tab:dataset-summary}
+  \centering
+  \small
+  \begin{tabularx}{\columnwidth}{@{} Y r @{}}
+    \toprule
+    \textbf{Metric} & \textbf{Value} \\
+    \midrule
+    Total Diagnoses (Readmitted) & 2,500 \\
+    Total Diagnoses (Non-Readmitted) & 1,777 \\
+    Total Procedures (Readmitted) & 1,230 \\
+    Total Procedures (Non-Readmitted) & 881 \\
+    Labeled Patients (GNN Training) & 1,291 \\
+    Readmitted Patients & 581 (45.0\%) \\
+    Non-Readmitted Patients & 710 (55.0\%) \\
+    Network Density (Readmitted) & 0.00169 \\
+    Network Density (Non-Readmitted) & 0.00154 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Patients were divided into two non-overlapping cohorts:
+\begin{enumerate}
+  \item \textbf{Readmitted:} individuals with at least one inpatient readmission within 30 days of discharge.
+  \item \textbf{Non-readmitted:} individuals with no inpatient readmission within that 30-day window.
+\end{enumerate}
+
+\subsection{Preprocessing}
+
+All source tables were harmonized before network construction. Date columns were normalized to \texttt{datetime} format for temporal operations. Visits were filtered to inpatient admissions (\texttt{visit\_concept\_id = 9201}).
+
+Visits were chronologically ordered per patient, and the time gap between successive admissions was computed. Patients whose next admission occurred within 30 days were flagged as readmitted. Patient-level labels were propagated to corresponding condition and procedure events.
+
+Records with missing concept identifiers were excluded. Duplicate diagnosis–procedure entries within the same visit were removed. Concepts observed in fewer than five patients (\texttt{MIN\_PATIENT\_COUNT = 5}) were filtered. Overly frequent concepts (>80\% of patients) were excluded to prevent ubiquitous codes from dominating metrics.
+
+\subsection{Node Types and Features}
+We constructed a heterogeneous graph comprising three node types: \textit{Patient}, \textit{Diagnosis}, and \textit{Procedure}.
+
+For the \textit{Patient} nodes, we engineered a 16-dimensional ``rich feature'' vector to capture the intensity and temporal characteristics of care. These features included:
+\begin{itemize}
+    \item \textbf{Volume Metrics:} Unique and total counts of diagnoses and procedures.
+    \item \textbf{Temporal Metrics:} Temporal span of visits (days) and visit density (visits per unit time).
+    \item \textbf{Complexity Ratios:} The ratio of unique-to-total events (diagnosis diversity, procedure diversity), serving as a proxy for case complexity.
+    \item \textbf{Per-Visit Rates:} Diagnoses per visit, procedures per visit, and total events per visit.
+\end{itemize}
+
+For \textit{Diagnosis} and \textit{Procedure} nodes, we utilized one-hot encoded vectors with a single dimension indicating node type. All features were normalized ($z$-score) to ensure stable gradient descent during training.
+
+\subsection{Edge Definition}
+We defined edges to represent direct clinical associations:
+\begin{enumerate}
+  \item \textbf{Patient-Diagnosis ($E_{pd}$):} Undirected edges connecting a patient to the conditions documented during their visits.
+  \item \textbf{Patient-Procedure ($E_{pp}$):} Undirected edges connecting a patient to the interventions received.
+\end{enumerate}
+This structure creates a bipartite-like graph where patients are connected indirectly through shared clinical concepts, enabling message passing between patient nodes via intermediate diagnosis and procedure nodes.
+
+For the ablation study, we additionally tested \textbf{Patient-Patient ($E_{pp}$)} edges based on Jaccard similarity of shared diagnoses (threshold $>0.3$) to evaluate whether latent patient similarity improves prediction.
+
+\subsection{Implementation}
+Network construction uses vectorized \texttt{pandas} joins. Edge weights are computed through grouped aggregations before loading into \texttt{NetworkX}. Community detection uses Louvain modularity (\texttt{seed = 42}).
+
+\section{Network Analysis Results}
+\subsection{Global Network Metrics}
+
+Table~\ref{tab:global-metrics} presents structural characteristics of both cohorts. The readmitted network contains 10,383 nodes and 91,112 edges versus 8,468 nodes and 55,070 edges for non-readmitted patients. Both networks exhibit extremely low density (0.00169 for readmitted, 0.00154 for non-readmitted), indicating sparse connectivity typical of large-scale medical networks. Despite similar sparsity levels, the readmitted network shows slightly higher density, suggesting more complex interconnections among conditions and procedures.
+
+\begin{table}[htbp]
+  \caption{Global network metrics for readmitted and non-readmitted cohorts.}
+  \label{tab:global-metrics}
+  \centering
+  \small
+  \begin{tabularx}{\columnwidth}{@{} Y rr @{}}
+    \toprule
+    \textbf{Metric} & \textbf{Readmitted} & \textbf{Non-Readmitted} \\
+    \midrule
+    Number of nodes & 10,383 & 8,468 \\
+    Number of edges & 91,112 & 55,070 \\
+    Network density & 0.00169 & 0.00154 \\
+    Average degree & 17.55 & 13.01 \\
+    Average clustering coefficient & 0.0 & 0.0 \\
+    Degree assortativity & -0.353 & -0.183 \\
+    Modularity (Louvain) & 0.2694 & 0.3436 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Average degree is higher in the readmitted network (17.55 vs. 13.01), indicating more connections per node. Interestingly, modularity is higher for non-readmitted patients (0.344 vs. 0.269), suggesting stronger community structure and more cohesive care organization. This contrasts with the initial hypothesis that fragmented care would lead to higher readmission risk; instead, successful discharge outcomes appear associated with more defined care pathways.
+
+\subsection{Community Structure}
+
+Louvain community detection identified distinct clusters of co-occurring diagnoses and procedures. For readmitted patients, communities centered around critical acute conditions and complex comorbidities. For non-readmitted patients, communities featured rehabilitative and scheduled procedures, indicating more structured follow-up pathways.
+
+
+\begin{table*}[t]
+  \caption{Largest Louvain communities per cohort: clinical themes and representative concepts.}
+  \label{tab:communities-summary}
+  \small
+  \centering
+  \renewcommand{\arraystretch}{1.15}
+  \setlength{\tabcolsep}{6pt}
+  \begin{tabularx}{\textwidth}{llr
+      >{\raggedright\arraybackslash}X
+      >{\raggedright\arraybackslash}X
+    >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Network} & \textbf{Community ID} & \textbf{Size (nodes)} & \textbf{Clinical theme} & \textbf{Representative diagnoses} & \textbf{Representative procedures} \\
+    \midrule
+    Readmitted & 3 & 2003 & Acute respiratory compromise with downstream organ support & Respiratory failure, Acidosis, Pulmonary edema & Controlled ventilation, Chest radiography, Hemodialysis / dialysis \\
+    Readmitted & 0 & 1107 & Hospital medicine + peri-ICU care & Sepsis, Infection workup, Nutritional deficiency & Subsequent/initial hospital care (E/M), Therapeutic procedures, CT/US imaging \\
+    Readmitted & 2 & 270  & Hepato-pancreatico-biliary and GI complications & Pancreatitis, Cholecystitis & Abdominal imaging, Therapeutic endoscopic/IR procedures \\
+    \midrule
+    Non-Readmitted & 5 & 1460 & Ambulatory/rehabilitative care cluster & Musculoskeletal and general medical follow-ups & Physical/occupational therapy, E/M follow-ups \\
+    Non-Readmitted & 0 & 750  & General inpatient medicine with lower acuity than readmitted & Pneumonia/pleural disease, Mild infection & Chest imaging, Hospital care (E/M) \\
+    Non-Readmitted & 4 & 86   & Oncology/radiation block & Hematologic/solid neoplasm diagnoses & Chemotherapy infusion/push, IMRT delivery \\
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+\subsection{Network Overlap}
+
+Figure~\ref{fig:overlap} shows substantial diagnosis overlap (1,777 shared concepts, 70\%) but limited procedure overlap (158 shared, 17.9\%), highlighting distinct treatment patterns between cohorts despite similar presenting conditions.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/Fig10_Network_Overlap.png}
+  \caption{Network overlap showing shared and unique nodes. High diagnosis overlap (70\%) versus low procedure overlap (18\%) indicates distinct treatment patterns.}
+  \label{fig:overlap}
+\end{figure}
+
+\section{Model Details}
+\label{sec:model_details}
+
+\subsection{Task Definition}
+We formulated the problem as a \textbf{semi-supervised node classification task}. The objective is to learn a mapping function $f(G, X) \rightarrow Y$, where $G = (V, E)$ is the graph structure and $X \in \mathbb{R}^{|V| \times d}$ are node features, to predict the binary label $y \in \{0, 1\}$ for unlabeled patient nodes. Specifically:
+\begin{itemize}
+    \item \textbf{Input:} Heterogeneous graph $G$ with patient nodes, diagnosis nodes, and procedure nodes, along with node feature matrix $X$.
+    \item \textbf{Output:} Binary classification $y \in \{0, 1\}$ where $y=1$ indicates readmission risk.
+    \item \textbf{Supervision:} Only patient nodes carry ground-truth labels; diagnosis and procedure nodes contribute structural information through message passing.
+\end{itemize}
+
+\subsection{GNN Architectures}
+We implemented four distinct architectures to test different aggregation strategies:
+
+\subsubsection{GCN (Residual)}
+We implemented a deep Graph Convolutional Network (4 layers) \cite{kipf2017}. To prevent the over-smoothing problem common in deep GCNs, we added \textbf{residual connections} and \textbf{Batch Normalization} after each convolutional block. This allows the model to retain feature identity across layers:
+\[
+  H^{(\ell+1)} = \sigma\left(\tilde{D}^{-1/2} \tilde{A} \tilde{D}^{-1/2} H^{(\ell)} W^{(\ell)}\right)
+\]
+where $\tilde{A} = A + I$ is the adjacency matrix with self-loops, $\tilde{D}$ is the degree matrix, and $W^{(\ell)}$ are learnable weight matrices.
+
+\textbf{Implementation:} 4 layers, 256-dimensional hidden states, residual skip connections, batch normalization, 0.3 dropout.
+
+\subsubsection{GraphSAGE}
+We utilized GraphSAGE with mean aggregation \cite{hamilton2018}. Unlike GCN, which uses a fixed spectral filter, GraphSAGE samples and aggregates features from a node's local neighborhood, making it potentially more robust to high-degree nodes (common diagnoses):
+\[
+  h_v^{(\ell)} = \sigma\left(W \cdot \text{CONCAT}\left(h_v^{(\ell-1)}, \text{AGG}\left(\{h_u^{(\ell-1)}, \forall u \in \mathcal{N}(v)\}\right)\right)\right)
+\]
+
+\textbf{Implementation:} Mean aggregation, 3 layers, 128-dimensional hidden states, 0.5 dropout.
+
+\subsubsection{GAT}
+We employed a Graph Attention Network with 4 attention heads \cite{velickovic2018}. This model learns attention coefficients $\alpha_{ij}$, allowing it to weigh specific neighbors (e.g., critical diagnoses) more heavily than others (e.g., routine administrative codes):
+\[
+  \alpha_{ij} = \text{softmax}_j\left(\text{LeakyReLU}\left(a^T [W h_i \| W h_j]\right)\right)
+\]
+\[
+  h_i' = \sigma\left(\sum_{j \in \mathcal{N}(i)} \alpha_{ij} W h_j\right)
+\]
+
+\textbf{Implementation:} 4 attention heads, 128-dimensional hidden states, ELU activation, 0.3 dropout.
+
+\subsubsection{Relational GCN (R-GCN)}
+\subsubsection{R-GCN}
+To explicitly model the heterogeneity of the graph, we used Relational GCN \cite{schlichtkrull2018}. R-GCN learns separate weight matrices $W_r$ for each edge type (patient-to-diagnosis, diagnosis-to-patient, patient-to-procedure, procedure-to-patient), theoretically capturing distinct semantic relationships:
+\[
+  h_i^{(\ell+1)} = \sigma\left(\sum_{r \in \mathcal{R}} \sum_{j \in \mathcal{N}_i^r} \frac{1}{|\mathcal{N}_i^r|} W_r^{(\ell)} h_j^{(\ell)}\right)
+\]
+where $\mathcal{R}$ is the set of relation types and $\mathcal{N}_i^r$ denotes neighbors of node $i$ under relation $r$.
+
+\textbf{Implementation:} 4 relation types, 3 layers, 128-dimensional hidden states, 0.5 dropout.
+
+\subsection{Training Configuration}
+Models were trained for 250 epochs using the Adam optimizer with a learning rate of 0.005 for GCN, GraphSAGE, and R-GCN, and 0.001 for GAT. We used standard weight decay ($5 \times 10^{-4}$) for regularization. Gradient clipping (max norm 1.0) prevented exploding gradients, and a ReduceLROnPlateau scheduler (factor=0.5, patience=20) reduced the learning rate when validation performance plateaued.
+
+We used a \textbf{class-weighted Cross-Entropy Loss} to penalize misclassifications of the minority class:
+\[
+  \mathcal{L} = -\sum_{i} w_{y_i} \log p(y_i | x_i) \quad \text{where} \quad w_c = \frac{1/n_c}{\sum_{j} 1/n_j}
+\]
+where $n_c$ is the count of samples in class $c$.
+
+Data was split using a \textbf{stratified strategy} to maintain class balance: 60\% Train (775 patients), 20\% Validation (258 patients), 20\% Test (258 patients), with random seed 42 for reproducibility.
+
+\begin{table}[htbp]
+  \caption{Hyperparameters for all GNN models.}
+  \label{tab:hyperparameters}
+  \centering
+  \small
+  \begin{tabularx}{\columnwidth}{@{} Y rrrr @{}}
+    \toprule
+    \textbf{Parameter} & \textbf{GCN} & \textbf{GraphSAGE} & \textbf{GAT} & \textbf{R-GCN} \\
+    \midrule
+    Hidden dimension & 256 & 128 & 128 & 128 \\
+    Layers & 4 & 3 & 3 & 3 \\
+    Learning rate & 5e-3 & 5e-3 & 1e-3 & 5e-3 \\
+    Dropout & 0.3 & 0.5 & 0.3 & 0.5 \\
+    Weight decay & 5e-4 & 5e-4 & 5e-4 & 5e-4 \\
+    Attention heads & - & - & 4 & - \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Feature Engineering}
+Patient nodes: 16-dimensional features including diagnosis/procedure statistics (unique count, total occurrences, diversity ratio, per-visit rates), visit patterns (count, temporal span, density), and aggregate metrics. Z-score normalized. Diagnosis and procedure nodes: one-hot encodings.
+
+\section{Results}
+
+\subsection{Model Performance}
+
+Table~\ref{tab:model_performance} shows results aggregated across 5 independent runs with different random seeds (42-46). GCN achieved the highest mean accuracy (73.9\%) and ROC-AUC (0.837), while GraphSAGE showed the most stable performance with lowest variance.
+
+\begin{table}[htbp]
+  \caption{Test set performance across 5 independent runs (n=258 per run). Results reported as mean ± standard deviation.}
+  \label{tab:model_performance}
+  \centering
+  \small
+  \begin{tabularx}{\columnwidth}{@{} Y rrr @{}}
+    \toprule
+    \textbf{Model} & \textbf{Accuracy} & \textbf{F1} & \textbf{ROC-AUC} \\
+    \midrule
+    \multicolumn{4}{@{}l}{\textit{Baseline Models (no graph structure)}} \\
+    Logistic Regression & 0.680 ± 0.020 & 0.623 ± 0.028 & 0.750 ± 0.019 \\
+    MLP (no graph) & 0.642 ± 0.038 & 0.662 ± 0.022 & 0.743 ± 0.026 \\
+    \midrule
+    \multicolumn{4}{@{}l}{\textit{Graph Neural Networks}} \\
+    GCN & \textbf{0.729 ± 0.023} & \textbf{0.713 ± 0.026} & \textbf{0.827 ± 0.016} \\
+    GraphSAGE & 0.741 ± 0.007 & 0.712 ± 0.015 & 0.815 ± 0.010 \\
+    GAT & 0.634 ± 0.093 & 0.668 ± 0.044 & 0.740 ± 0.070 \\
+    R-GCN & 0.717 ± 0.030 & 0.685 ± 0.016 & 0.790 ± 0.034 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+GCN achieved the highest mean ROC-AUC (0.827) and competitive accuracy (0.729), demonstrating robust performance across different data splits. GraphSAGE showed the highest accuracy (0.741) with remarkably low variance (±0.007), indicating stable convergence. Notably, both GNN models substantially outperform baselines that ignore graph structure: GCN improves accuracy from 68.0\% to 72.9\% (4.9\% gain) over Logistic Regression and from 64.2\% to 72.9\% (8.7\% gain) over MLP, with ROC-AUC improvements from 0.750 to 0.827 and 0.743 to 0.827 respectively. This validates the value of encoding diagnosis-procedure co-occurrence patterns through message passing.
+
+GAT exhibited high variance (±0.093 accuracy), suggesting sensitivity to initialization and difficulty learning meaningful attention patterns in sparse medical graphs. R-GCN's moderate performance (0.717 accuracy) indicates that explicit relation-type modeling provides marginal benefit over standard convolution for this bipartite structure.
+
+\subsection{Training Dynamics}
+Models were trained for 250 epochs across 5 independent runs with different random seeds (42-46). GCN and GraphSAGE showed stable convergence with validation F1 plateauing around epoch 180-200. GAT exhibited high variance across runs, with training instability in 2 of 5 runs due to attention collapse. R-GCN showed moderate convergence but higher computational cost due to relation-specific weight matrices.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/training_curves_comparison.png}
+  \caption{Training dynamics across all four GNN architectures. GCN and GraphSAGE demonstrate stable convergence, while GAT exhibits instability due to attention collapse in sparse medical graphs.}
+  \label{fig:training_curves}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/model_comparison_metrics.png}
+  \caption{Performance comparison across all models showing mean accuracy, F1, and ROC-AUC with error bars representing standard deviation across 5 independent runs (seeds 42-46).}
+  \label{fig:comparison}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/gcnseed42/roc_curve.png}
+  \caption{ROC curve for GCN baseline model (seed 42) showing strong discriminative ability (ROC-AUC = 0.839) with balanced sensitivity and specificity across decision thresholds.}
+  \label{fig:roc_curve}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/gcnseed42/confusion_matrix.png}
+  \caption{Confusion matrix for GCN baseline model (seed 42) on test set (n=258). Model achieves balanced performance with 75.6\% accuracy and minimal class bias.}
+  \label{fig:confusion_matrix}
+\end{figure}
+
+\section{Experimental Analysis}
+
+To isolate the factors contributing to model performance, we conducted two ablation studies using the GCN architecture.
+
+\subsection{Feature Ablation}
+We evaluated the impact of our engineered ``Rich Features'' (16-dimensional) versus a ``Simple'' baseline (3-dimensional one-hot vectors).
+
+\begin{itemize}
+    \item \textbf{Rich Features (Baseline):} 0.739 ± 0.018 Accuracy, 0.831 ± 0.007 ROC-AUC
+    \item \textbf{Simple Features:} 0.634 ± 0.062 Accuracy, 0.743 ± 0.020 ROC-AUC ($\downarrow$ 10.5\%)
+\end{itemize}
+
+The 10.5\% accuracy drop (statistically significant with p < 0.01 via paired t-test across 5 seeds) confirms that graph topology alone is insufficient for this task. The model relies heavily on explicit signals regarding the \textit{temporality} (visit density) and \textit{volume} of care to distinguish high-risk readmissions from routine high-utilizers. Notably, simple features showed 3.4× higher variance (±0.062 vs ±0.018), indicating unstable learning without rich temporal context.
+
+\subsection{Structural Ablation}
+We investigated the effect of adding ``Patient-Patient'' edges (based on Jaccard similarity $>0.3$) versus relying solely on ``Medical'' edges (Patient-Diagnosis/Procedure).
+
+\begin{itemize}
+    \item \textbf{Medical Edges Only (Baseline):} 0.739 ± 0.018 Accuracy, 0.831 ± 0.007 ROC-AUC
+    \item \textbf{With Patient-Patient Edges:} 0.732 ± 0.013 Accuracy, 0.830 ± 0.013 ROC-AUC ($\downarrow$ 0.7\%)
+\end{itemize}
+
+Interestingly, patient-patient similarity edges provided negligible performance change (−0.7\% accuracy), with marginally reduced variance (±0.013 vs ±0.018 accuracy). This suggests that while latent patient similarity based on shared diagnoses may provide marginal signal, it does not substantially improve classification performance for this task.
+
+\subsection{Architectural Ablation}
+We compared the baseline 256-dimensional GCN against a smaller 128-dimensional variant.
+
+\begin{itemize}
+    \item \textbf{256-dim (Baseline):} 0.739 ± 0.018 Accuracy, 0.831 ± 0.007 ROC-AUC
+    \item \textbf{128-dim Architecture:} 0.755 ± 0.020 Accuracy, 0.842 ± 0.009 ROC-AUC ($\uparrow$ 1.6\%)
+\end{itemize}
+
+The smaller 128-dimensional architecture achieved 1.6\% higher accuracy with comparable variance. This suggests that the 256-dimensional model suffers from slight overfitting, and the medical graph's complexity is adequately captured by 128-dimensional embeddings. The smaller model also trains 1.7× faster and uses 40\% less GPU memory.
+
+\begin{table}[htbp]
+  \caption{Ablation study with GCN across 5 independent runs (test set, n=258 per run). Results reported as mean ± standard deviation.}
+  \label{tab:ablation_results}
+  \centering
+  \small
+  \begin{tabularx}{\columnwidth}{@{} Y rrr @{}}
+    \toprule
+    \textbf{Configuration} & \textbf{Accuracy} & \textbf{F1} & \textbf{ROC-AUC} \\
+    \midrule
+    \textbf{Baseline} (256-dim, rich features) & \textbf{0.739 ± 0.018} & \textbf{0.720 ± 0.024} & \textbf{0.831 ± 0.007} \\
+    With patient-patient edges & 0.732 ± 0.013 & 0.720 ± 0.023 & 0.830 ± 0.013 \\
+    Simple features (3-dim) & 0.634 ± 0.062 & 0.682 ± 0.023 & 0.743 ± 0.020 \\
+    Smaller architecture (128-dim) & 0.755 ± 0.020 & 0.742 ± 0.012 & 0.842 ± 0.009 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Per-Class Performance Analysis}
+
+Table~\ref{tab:per_class} presents precision, recall, and F1-score for each class across the best-performing GNN models. This breakdown is critical for healthcare applications where false negatives (missing a readmission) and false positives (unnecessary interventions) have different clinical costs.
+
+\begin{table}[htbp]
+  \caption{Per-class performance for GNN models (5-seed average, n=258 test patients per run). Non-readmit = 0, Readmit = 1.}
+  \label{tab:per_class}
+  \centering
+  \small
+  \begin{tabularx}{\columnwidth}{@{} Y rrr @{}}
+    \toprule
+    \textbf{Model} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
+    \midrule
+    \multicolumn{4}{@{}l}{\textit{Class 0: Non-Readmitted (55\% of patients)}} \\
+    GCN & 0.780 ± 0.036 & 0.713 ± 0.087 & 0.740 ± 0.038 \\
+    GraphSAGE & \textbf{0.764 ± 0.019} & \textbf{0.763 ± 0.019} & \textbf{0.763 ± 0.002} \\
+    \midrule
+    \multicolumn{4}{@{}l}{\textit{Class 1: Readmitted (45\% of patients)}} \\
+    GCN & 0.689 ± 0.047 & 0.749 ± 0.080 & 0.713 ± 0.026 \\
+    GraphSAGE & \textbf{0.713 ± 0.006} & \textbf{0.713 ± 0.036} & \textbf{0.712 ± 0.015} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+GraphSAGE demonstrates exceptionally balanced performance with nearly identical precision and recall for both classes (0.76 for non-readmit, 0.71 for readmit), indicating effective handling of the 55:45 class imbalance through weighted loss. GCN shows slightly higher recall for readmissions (0.749 vs 0.713), prioritizing sensitivity at the cost of precision. For clinical deployment, this trade-off favors catching more true readmissions (higher recall) while accepting more false alarms (lower precision). The class-weighted loss function successfully mitigated majority-class bias, as evidenced by balanced F1 scores (0.740 vs 0.713 for GCN).
+
+\subsection{Feature Importance Analysis}
+
+We conducted a feature ablation study to quantify the contribution of each of the 16 engineered features. Table~\ref{tab:feature_importance} shows the top features ranked by performance drop when removed.
+
+\begin{table}[htbp]
+  \caption{Top 8 most important features (ranked by accuracy drop when ablated). Baseline accuracy: 69.5\% with all features.}
+  \label{tab:feature_importance}
+  \centering
+  \small
+  \begin{tabularx}{\columnwidth}{@{} Y r @{}}
+    \toprule
+    \textbf{Feature} & \textbf{Importance Score} \\
+    \midrule
+    Visit density & 0.0386 \\
+    Patient indicator & 0.0386 \\
+    Total events & 0.0386 \\
+    Events per visit & 0.0386 \\
+    Procedure diversity & 0.0347 \\
+    Num. unique procedures & 0.0270 \\
+    Temporal span & 0.0270 \\
+    Num. total procedures & 0.0232 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The most critical features are \textbf{visit density} (visits/day), \textbf{total events}, and \textbf{events per visit}, each causing a 3.86\% accuracy drop when removed. These aggregate utilization metrics capture care intensity better than raw counts. Notably, \textbf{procedure diversity} (unique/total procedures) ranks highly (0.0347), suggesting that broader procedural complexity—not just volume—signals readmission risk. In contrast, diagnosis-specific features showed minimal importance (<0.01), indicating the model learns readmission patterns from \textit{care intensity} rather than specific diagnoses. This aligns with clinical intuition: patients with dense, complex care episodes across multiple procedures face higher readmission risk regardless of primary diagnosis.
+
+\subsection{Error Analysis}
+
+We analyzed misclassifications from the best GCN model (seed 42) to identify systematic failure modes. Of 259 test patients, 79 (30.5\%) were misclassified: 60 false positives (predicted readmit, actually did not) and 19 false negatives (predicted non-readmit, actually did).
+
+\textbf{False Positive Bias:} The model exhibits a 3:1 ratio of false positives to false negatives (23.2\% vs 7.3\% of test set), indicating overestimation of readmission risk. This bias likely stems from the class-weighted loss function, which penalizes missing readmissions more heavily. For clinical deployment, this conservative bias is preferable: unnecessary interventions (FP) are less costly than missed high-risk patients (FN).
+
+\textbf{Feature Differences:} Misclassified patients showed distinct feature patterns compared to the overall population:
+\begin{itemize}
+    \item \textbf{Lower procedure complexity:} Misclassified patients had 44\% fewer total procedures (1.05 vs 1.50) and 39\% fewer procedures per visit (1.49 vs 1.89).
+    \item \textbf{Fewer total events:} 31\% fewer events (1.27 vs 1.59), indicating less intensive care episodes.
+    \item \textbf{Higher visit counts:} Slightly more visits (1.81 vs 1.67), but lower density and fewer events per visit.
+\end{itemize}
+
+These patterns suggest the model struggles with \textit{moderate-utilization patients}—those with multiple visits but less complex care. Such patients may represent diagnostic uncertainty or routine monitoring rather than acute illness, making readmission risk harder to predict. The model was trained on feature-rich temporal signals, so patients with sparse procedural data fall outside its typical decision boundary.
+
+\section{Discussion}
+
+\subsection{Key Findings}
+This study demonstrated the efficacy of GNNs for readmission prediction through rigorous multi-seed experimentation (n=5 runs per configuration) and comprehensive ablation analysis:
+\begin{enumerate}
+    \item \textbf{Graph Structure Adds Value:} GNN models substantially outperformed non-graph baselines. GCN improved accuracy from 68.0\% to 72.9\% over Logistic Regression (a 4.9\% gain) and from 64.2\% to 72.9\% over MLP (an 8.7\% gain), with corresponding ROC-AUC improvements from 0.750 to 0.827 and 0.743 to 0.827. This validates that encoding diagnosis-procedure co-occurrence patterns through message passing captures clinically meaningful signals beyond patient features alone.
+    \item \textbf{Architecture:} GCN achieved robust performance (0.827 ± 0.016 ROC-AUC) while GraphSAGE demonstrated exceptional stability (0.741 ± 0.007 accuracy). A 128-dimensional architecture outperformed 256-dim by 1.6\% (0.755 vs 0.739 accuracy), suggesting the medical graph is adequately represented in lower-dimensional space without overfitting.
+    \item \textbf{Features:} Engineered temporal features provided a 10.5\% accuracy boost over topology alone (0.739 vs 0.634), with substantially lower variance (±0.018 vs ±0.062). Feature importance analysis revealed that aggregate utilization metrics (visit density, events per visit) drove predictions more than diagnosis-specific features, aligning with clinical intuition about care intensity.
+    \item \textbf{Balanced Performance:} Per-class analysis showed GraphSAGE achieving nearly identical precision and recall for both classes (0.76 for non-readmit, 0.71 for readmit), demonstrating effective handling of class imbalance through weighted loss. GCN prioritized sensitivity (0.749 recall for readmissions), preferable for clinical deployment where missing high-risk patients is costlier than false alarms.
+    \item \textbf{Error Patterns:} The model exhibited a conservative 3:1 false positive to false negative ratio, struggling primarily with moderate-utilization patients (fewer procedures per visit, lower care complexity). These patients represent diagnostic uncertainty or routine monitoring rather than acute illness, making readmission risk inherently harder to predict.
+    \item \textbf{Network Structure:} Higher modularity in non-readmitted patients (0.344 vs 0.269) suggests more cohesive care organization in successful discharge outcomes, contrary to initial fragmentation hypothesis.
+\end{enumerate}
+
+\subsection{Limitations and Future Work}
+Our approach used a transductive setting, which limits generalization to new patients without retraining. Additionally, the current graph is static; it captures the \textit{presence} of a diagnosis but not the exact sequence. The dataset comprises only 1,291 patients and lacks medication data, laboratory values, and social determinants of health that may improve prediction. While we conducted rigorous multi-seed evaluation (n=5 runs per configuration), external validation across multiple hospital systems is needed to assess generalizability.
+
+Future work will focus on implementing Inductive Graph Neural Networks and integrating temporal edges to explicitly model the sequence of care events leading up to a readmission. Additional improvements include medication/lab data integration, ensemble methods, and external validation.
+
+\section{Conclusion}
+
+This study demonstrated that Graph Neural Networks can effectively leverage the structural topology of patient-diagnosis-procedure graphs to predict 30-day readmission risk from Electronic Health Records, substantially outperforming non-graph baselines. Through rigorous multi-seed evaluation (n=5 runs per configuration) and comprehensive ablation analysis, we established that graph-based models capture clinically meaningful co-occurrence patterns: GCN achieved 72.9\% accuracy (versus 68.0\% for Logistic Regression) and 0.827 ROC-AUC (versus 0.750). Network analysis revealed higher modularity in non-readmitted patients (0.344 vs. 0.269), indicating more cohesive care organization in successful discharge outcomes.
+
+Key experimental findings include:
+\begin{itemize}
+    \item \textbf{Graph structure adds value:} GNN models outperformed Logistic Regression (0.827 vs 0.750 ROC-AUC) and MLP (0.827 vs 0.743 ROC-AUC), validating message-passing on diagnosis-procedure networks.
+    \item \textbf{Balanced performance:} GraphSAGE achieved nearly identical precision and recall across classes (0.76/0.71), demonstrating effective class-imbalance handling.
+    \item \textbf{Feature importance:} Aggregate utilization metrics (visit density, events per visit) drove predictions more than diagnosis-specific features, providing a 10.5\% accuracy improvement (0.739 ± 0.018 vs. 0.634 ± 0.062).
+    \item \textbf{Architectural efficiency:} A 128-dimensional architecture outperformed 256-dim by 1.6\% (0.755 vs. 0.739), suggesting optimal capacity without overfitting.
+    \item \textbf{Conservative bias:} The model exhibited a 3:1 false positive to false negative ratio, prioritizing sensitivity for clinical deployment where missing high-risk patients is costlier.
+    \item \textbf{Failure modes:} Error analysis revealed struggles with moderate-utilization patients (fewer procedures per visit, lower care complexity), representing diagnostic uncertainty cases.
+\end{itemize}
+
+These findings establish GNNs as a promising approach for readmission prediction, with clear evidence that relational structure enhances prediction beyond patient features alone. Future work will focus on inductive learning for new patients, temporal edge modeling for care sequences, and external validation across hospital systems.
+These findings demonstrate how graph-based EHR modeling can uncover organizational structures in patient management and enable accurate readmission risk prediction with quantified uncertainty. Code and visualizations available at: \texttt{github.com/adelgadorios/ehr-network-analysis}.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,8 @@
+Metric,Readmitted,Non_Readmitted
+Number of Nodes,10383.0,8468.0
+Number of Edges,91112.0,55070.0
+Network Density,0.0016904475372282238,0.001536153670933066
+Average Degree,17.55022633150342,13.00661313179027
+Average Clustering Coefficient,0.0,0.0
+Degree Assortativity,-0.35280908439723296,-0.18265027032739065
+Modularity (Louvain),0.26938757516846074,0.3436132539634832

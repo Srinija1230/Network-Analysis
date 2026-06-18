@@ -1,0 +1,18 @@
+Metric,Value
+Total Nodes,13099.0
+Patient Nodes,1291.0
+Diagnosis Nodes,6107.0
+Procedure Nodes,5701.0
+Total Edges,292364.0
+Patient-to-Diagnosis Edges,83538.0
+Diagnosis-to-Patient Edges,83538.0
+Patient-to-Procedure Edges,62644.0
+Procedure-to-Patient Edges,62644.0
+Patient-to-Patient Edges,0.0
+Graph Density,0.001704043852428837
+Graph Sparsity,0.9982959561475712
+Average Degree (All Nodes),44.63913275822582
+Average Degree (Patient Nodes),226.46320681642138
+Std Degree (Patient Nodes),206.9067958167867
+Feature Dimension,16.0
+Number of Relations,4.0

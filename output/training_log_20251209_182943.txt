@@ -1,0 +1,21 @@
+================================================================================
+PROJECT 2 - ENHANCED GNN FOR 80%+ ACCURACY (CUDA-ready)
+Multi-seed training with 5 seeds: [42, 43, 44, 45, 46]
+Logging to: output/training_log_20251209_182943.txt
+================================================================================
+Using device: cuda
+Loading data...
+Loading concept mapping...
+Identifying readmissions...
+Total patients in dataset: 1994
+Patients with inpatient visits: 1291
+Readmitted: 581
+Non-readmitted (with inpatient history): 710
+
+Using Project 1 output:
+  Readmitted patients: 581
+  Non-readmitted patients: 710
+
+================================================================================
+BUILDING ENHANCED PATIENT GRAPH WITH RICH FEATURES
+================================================================================

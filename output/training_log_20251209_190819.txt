@@ -1,0 +1,2071 @@
+================================================================================
+PROJECT 2 - ENHANCED GNN FOR 80%+ ACCURACY (CUDA-ready)
+Multi-seed training with 5 seeds: [42, 43, 44, 45, 46]
+Logging to: output/training_log_20251209_190819.txt
+================================================================================
+Using device: cuda
+Loading data...
+Loading concept mapping...
+Identifying readmissions...
+Total patients in dataset: 1994
+Patients with inpatient visits: 1291
+Readmitted: 581
+Non-readmitted (with inpatient history): 710
+
+Using Project 1 output:
+  Readmitted patients: 581
+  Non-readmitted patients: 710
+
+================================================================================
+BUILDING ENHANCED PATIENT GRAPH WITH RICH FEATURES
+================================================================================
+Graph built:
+  Nodes: 13099
+  Edges: 292364
+  Node features: 16
+  Labeled patient nodes: 1291
+  Patient-patient edges: Disabled
+
+================================================================================
+SAVING GRAPH ARTIFACTS AND STATISTICS
+================================================================================
+✓ Saved node list to output/node_list.csv
+✓ Saved edge list to output/edge_list.csv
+✓ Saved graph statistics to output/graph_statistics.csv
+
+=== Graph Topology Statistics ===
+  Total Nodes: 13099
+  Patient Nodes: 1291
+  Diagnosis Nodes: 6107
+  Procedure Nodes: 5701
+  Total Edges: 292364
+  Patient-to-Diagnosis Edges: 83538
+  Diagnosis-to-Patient Edges: 83538
+  Patient-to-Procedure Edges: 62644
+  Procedure-to-Patient Edges: 62644
+  Patient-to-Patient Edges: 0
+  Graph Density: 0.001704
+  Graph Sparsity: 0.998296
+  Average Degree (All Nodes): 44.639133
+  Average Degree (Patient Nodes): 226.463207
+  Std Degree (Patient Nodes): 206.906796
+  Feature Dimension: 16
+  Number of Relations: 4
+========================================
+
+================================================================================
+COMPUTING COMPARATIVE NETWORK METRICS (Readmitted vs Non-Readmitted)
+================================================================================
+  Readmitted subgraph: 10383 nodes, 91112 edges
+  Non-readmitted subgraph: 8468 nodes, 55070 edges
+  Computing clustering coefficients...
+  Computing degree assortativity...
+  Computing modularity with Louvain communities...
+    Detected 10 communities in readmitted network
+    Detected 9 communities in non-readmitted network
+    ✓ Saved readmitted communities to output/communities_readmitted_from_project2.csv
+    ✓ Saved non-readmitted communities to output/communities_non_readmitted_from_project2.csv
+
+    Top 3 Readmitted Communities by size:
+      Community 4: 2166 nodes
+      Community 1: 1841 nodes
+      Community 9: 1819 nodes
+
+    Top 3 Non-Readmitted Communities by size:
+      Community 3: 1706 nodes
+      Community 6: 1481 nodes
+      Community 2: 1464 nodes
+✓ Saved comparative metrics to output/comparative_network_metrics.csv
+
+=== Comparative Network Metrics Summary ===
+Metric                              |      Readmitted |  Non-Readmitted
+----------------------------------------------------------------------
+Number of Nodes                     |      10383.0000 |       8468.0000
+Number of Edges                     |      91112.0000 |      55070.0000
+Network Density                     |          0.0017 |          0.0015
+Average Degree                      |         17.5502 |         13.0066
+Average Clustering Coefficient      |          0.0000 |          0.0000
+Degree Assortativity                |         -0.3528 |         -0.1827
+Modularity (Louvain)                |          0.2694 |          0.3436
+======================================================================
+
+================================================================================
+TRAINING BASELINE MODELS (Logistic Regression & MLP)
+================================================================================
+
+--- Seed 42: Logistic Regression ---
+  Test Accuracy: 0.714
+  Test F1: 0.675
+  Test ROC-AUC: 0.769
+
+--- Seed 42: MLP (no graph) ---
+
+=== Training MLP-seed42 on device: cuda ===
+Epoch 001 | Loss=0.9309 | Train Acc=0.629, F1=0.403 | Val Acc=0.663, F1=0.497
+Epoch 020 | Loss=0.6111 | Train Acc=0.656, F1=0.661 | Val Acc=0.709, F1=0.713
+Epoch 040 | Loss=0.5858 | Train Acc=0.673, F1=0.671 | Val Acc=0.674, F1=0.664
+Epoch 060 | Loss=0.5863 | Train Acc=0.682, F1=0.680 | Val Acc=0.674, F1=0.664
+Epoch 080 | Loss=0.5652 | Train Acc=0.687, F1=0.687 | Val Acc=0.667, F1=0.661
+Epoch 100 | Loss=0.5688 | Train Acc=0.689, F1=0.690 | Val Acc=0.674, F1=0.669
+Epoch 120 | Loss=0.5705 | Train Acc=0.695, F1=0.699 | Val Acc=0.674, F1=0.672
+Epoch 140 | Loss=0.5860 | Train Acc=0.699, F1=0.703 | Val Acc=0.671, F1=0.667
+Epoch 160 | Loss=0.5554 | Train Acc=0.700, F1=0.707 | Val Acc=0.674, F1=0.669
+Epoch 180 | Loss=0.5576 | Train Acc=0.696, F1=0.704 | Val Acc=0.674, F1=0.672
+Epoch 200 | Loss=0.5680 | Train Acc=0.695, F1=0.703 | Val Acc=0.671, F1=0.669
+Epoch 220 | Loss=0.5615 | Train Acc=0.695, F1=0.703 | Val Acc=0.674, F1=0.674
+Epoch 240 | Loss=0.5587 | Train Acc=0.698, F1=0.705 | Val Acc=0.678, F1=0.677
+
+✓ Restored best model from validation F1=0.721
+
+✅ MLP-seed42 Final Test:
+  Accuracy = 0.664
+  F1-score = 0.684
+  ROC-AUC  = 0.779
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[78 64]
+ [23 94]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.772     0.549     0.642       142
+           1      0.595     0.803     0.684       117
+
+    accuracy                          0.664       259
+   macro avg      0.684     0.676     0.663       259
+weighted avg      0.692     0.664     0.661       259
+
+  ✓ Saved training curves to figures/seed42/mlpseed42/training_curves.png
+  ✓ Saved ROC curve to figures/seed42/mlpseed42/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed42/mlpseed42/confusion_matrix.png
+  Test Accuracy: 0.664
+  Test F1: 0.684
+  Test ROC-AUC: 0.779
+
+--- Seed 43: Logistic Regression ---
+  Test Accuracy: 0.664
+  Test F1: 0.620
+  Test ROC-AUC: 0.735
+
+--- Seed 43: MLP (no graph) ---
+
+=== Training MLP-seed43 on device: cuda ===
+Epoch 001 | Loss=1.1041 | Train Acc=0.450, F1=0.620 | Val Acc=0.450, F1=0.620
+Epoch 020 | Loss=0.5938 | Train Acc=0.680, F1=0.672 | Val Acc=0.671, F1=0.667
+Epoch 040 | Loss=0.5615 | Train Acc=0.683, F1=0.688 | Val Acc=0.682, F1=0.685
+Epoch 060 | Loss=0.5576 | Train Acc=0.693, F1=0.693 | Val Acc=0.671, F1=0.672
+Epoch 080 | Loss=0.5513 | Train Acc=0.703, F1=0.710 | Val Acc=0.663, F1=0.672
+Epoch 100 | Loss=0.5487 | Train Acc=0.704, F1=0.714 | Val Acc=0.682, F1=0.694
+Epoch 120 | Loss=0.5363 | Train Acc=0.703, F1=0.713 | Val Acc=0.674, F1=0.689
+Epoch 140 | Loss=0.5515 | Train Acc=0.703, F1=0.715 | Val Acc=0.671, F1=0.686
+Epoch 160 | Loss=0.5439 | Train Acc=0.703, F1=0.713 | Val Acc=0.678, F1=0.691
+Epoch 180 | Loss=0.5450 | Train Acc=0.703, F1=0.713 | Val Acc=0.674, F1=0.689
+Epoch 200 | Loss=0.5455 | Train Acc=0.704, F1=0.715 | Val Acc=0.674, F1=0.689
+Epoch 220 | Loss=0.5409 | Train Acc=0.704, F1=0.715 | Val Acc=0.678, F1=0.694
+Epoch 240 | Loss=0.5412 | Train Acc=0.704, F1=0.715 | Val Acc=0.674, F1=0.689
+
+✓ Restored best model from validation F1=0.697
+
+✅ MLP-seed43 Final Test:
+  Accuracy = 0.583
+  F1-score = 0.640
+  ROC-AUC  = 0.708
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[55 87]
+ [21 96]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.724     0.387     0.505       142
+           1      0.525     0.821     0.640       117
+
+    accuracy                          0.583       259
+   macro avg      0.624     0.604     0.572       259
+weighted avg      0.634     0.583     0.566       259
+
+  ✓ Saved training curves to figures/seed43/mlpseed43/training_curves.png
+  ✓ Saved ROC curve to figures/seed43/mlpseed43/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed43/mlpseed43/confusion_matrix.png
+  Test Accuracy: 0.583
+  Test F1: 0.640
+  Test ROC-AUC: 0.708
+
+--- Seed 44: Logistic Regression ---
+  Test Accuracy: 0.664
+  Test F1: 0.617
+  Test ROC-AUC: 0.724
+
+--- Seed 44: MLP (no graph) ---
+
+=== Training MLP-seed44 on device: cuda ===
+Epoch 001 | Loss=0.8589 | Train Acc=0.646, F1=0.465 | Val Acc=0.663, F1=0.460
+Epoch 020 | Loss=0.5966 | Train Acc=0.683, F1=0.689 | Val Acc=0.628, F1=0.619
+Epoch 040 | Loss=0.5688 | Train Acc=0.690, F1=0.684 | Val Acc=0.667, F1=0.619
+Epoch 060 | Loss=0.5699 | Train Acc=0.694, F1=0.695 | Val Acc=0.674, F1=0.638
+Epoch 080 | Loss=0.5511 | Train Acc=0.693, F1=0.693 | Val Acc=0.678, F1=0.644
+Epoch 100 | Loss=0.5644 | Train Acc=0.695, F1=0.692 | Val Acc=0.671, F1=0.632
+Epoch 120 | Loss=0.5742 | Train Acc=0.696, F1=0.695 | Val Acc=0.671, F1=0.632
+Epoch 140 | Loss=0.5515 | Train Acc=0.699, F1=0.698 | Val Acc=0.674, F1=0.638
+Epoch 160 | Loss=0.5633 | Train Acc=0.696, F1=0.696 | Val Acc=0.671, F1=0.635
+Epoch 180 | Loss=0.5519 | Train Acc=0.699, F1=0.698 | Val Acc=0.674, F1=0.638
+Epoch 200 | Loss=0.5533 | Train Acc=0.698, F1=0.697 | Val Acc=0.674, F1=0.638
+Epoch 220 | Loss=0.5701 | Train Acc=0.696, F1=0.696 | Val Acc=0.674, F1=0.638
+Epoch 240 | Loss=0.5589 | Train Acc=0.698, F1=0.697 | Val Acc=0.671, F1=0.635
+
+✓ Restored best model from validation F1=0.662
+
+✅ MLP-seed44 Final Test:
+  Accuracy = 0.610
+  F1-score = 0.653
+  ROC-AUC  = 0.720
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[63 79]
+ [22 95]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.741     0.444     0.555       142
+           1      0.546     0.812     0.653       117
+
+    accuracy                          0.610       259
+   macro avg      0.644     0.628     0.604       259
+weighted avg      0.653     0.610     0.599       259
+
+  ✓ Saved training curves to figures/seed44/mlpseed44/training_curves.png
+  ✓ Saved ROC curve to figures/seed44/mlpseed44/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed44/mlpseed44/confusion_matrix.png
+  Test Accuracy: 0.610
+  Test F1: 0.653
+  Test ROC-AUC: 0.720
+
+--- Seed 45: Logistic Regression ---
+  Test Accuracy: 0.668
+  Test F1: 0.590
+  Test ROC-AUC: 0.748
+
+--- Seed 45: MLP (no graph) ---
+
+=== Training MLP-seed45 on device: cuda ===
+Epoch 001 | Loss=1.3109 | Train Acc=0.450, F1=0.620 | Val Acc=0.450, F1=0.620
+Epoch 020 | Loss=0.5830 | Train Acc=0.673, F1=0.668 | Val Acc=0.686, F1=0.669
+Epoch 040 | Loss=0.5632 | Train Acc=0.696, F1=0.662 | Val Acc=0.686, F1=0.637
+Epoch 060 | Loss=0.5506 | Train Acc=0.690, F1=0.681 | Val Acc=0.671, F1=0.647
+Epoch 080 | Loss=0.5586 | Train Acc=0.705, F1=0.672 | Val Acc=0.674, F1=0.615
+Epoch 100 | Loss=0.5374 | Train Acc=0.711, F1=0.695 | Val Acc=0.659, F1=0.627
+Epoch 120 | Loss=0.5327 | Train Acc=0.707, F1=0.689 | Val Acc=0.663, F1=0.633
+Epoch 140 | Loss=0.5401 | Train Acc=0.711, F1=0.691 | Val Acc=0.659, F1=0.627
+Epoch 160 | Loss=0.5339 | Train Acc=0.713, F1=0.706 | Val Acc=0.643, F1=0.617
+Epoch 180 | Loss=0.5341 | Train Acc=0.714, F1=0.707 | Val Acc=0.643, F1=0.617
+Epoch 200 | Loss=0.5334 | Train Acc=0.714, F1=0.708 | Val Acc=0.640, F1=0.614
+Epoch 220 | Loss=0.5352 | Train Acc=0.717, F1=0.710 | Val Acc=0.640, F1=0.614
+Epoch 240 | Loss=0.5283 | Train Acc=0.714, F1=0.707 | Val Acc=0.640, F1=0.614
+
+✓ Restored best model from validation F1=0.680
+
+✅ MLP-seed45 Final Test:
+  Accuracy = 0.672
+  F1-score = 0.641
+  ROC-AUC  = 0.746
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[98 44]
+ [41 76]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.705     0.690     0.698       142
+           1      0.633     0.650     0.641       117
+
+    accuracy                          0.672       259
+   macro avg      0.669     0.670     0.669       259
+weighted avg      0.673     0.672     0.672       259
+
+  ✓ Saved training curves to figures/seed45/mlpseed45/training_curves.png
+  ✓ Saved ROC curve to figures/seed45/mlpseed45/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed45/mlpseed45/confusion_matrix.png
+  Test Accuracy: 0.672
+  Test F1: 0.641
+  Test ROC-AUC: 0.746
+
+--- Seed 46: Logistic Regression ---
+  Test Accuracy: 0.691
+  Test F1: 0.612
+  Test ROC-AUC: 0.775
+
+--- Seed 46: MLP (no graph) ---
+
+=== Training MLP-seed46 on device: cuda ===
+Epoch 001 | Loss=1.0340 | Train Acc=0.450, F1=0.620 | Val Acc=0.450, F1=0.620
+Epoch 020 | Loss=0.5888 | Train Acc=0.650, F1=0.665 | Val Acc=0.651, F1=0.672
+Epoch 040 | Loss=0.5748 | Train Acc=0.687, F1=0.672 | Val Acc=0.659, F1=0.633
+Epoch 060 | Loss=0.5661 | Train Acc=0.694, F1=0.667 | Val Acc=0.674, F1=0.641
+Epoch 080 | Loss=0.5660 | Train Acc=0.687, F1=0.674 | Val Acc=0.678, F1=0.653
+Epoch 100 | Loss=0.5639 | Train Acc=0.698, F1=0.682 | Val Acc=0.682, F1=0.655
+Epoch 120 | Loss=0.5598 | Train Acc=0.695, F1=0.678 | Val Acc=0.678, F1=0.650
+Epoch 140 | Loss=0.5639 | Train Acc=0.696, F1=0.682 | Val Acc=0.686, F1=0.658
+Epoch 160 | Loss=0.5577 | Train Acc=0.698, F1=0.685 | Val Acc=0.682, F1=0.655
+Epoch 180 | Loss=0.5551 | Train Acc=0.696, F1=0.685 | Val Acc=0.682, F1=0.655
+Epoch 200 | Loss=0.5632 | Train Acc=0.696, F1=0.685 | Val Acc=0.682, F1=0.655
+Epoch 220 | Loss=0.5606 | Train Acc=0.696, F1=0.685 | Val Acc=0.682, F1=0.655
+Epoch 240 | Loss=0.5578 | Train Acc=0.695, F1=0.683 | Val Acc=0.682, F1=0.655
+
+✓ Restored best model from validation F1=0.697
+
+✅ MLP-seed46 Final Test:
+  Accuracy = 0.680
+  F1-score = 0.691
+  ROC-AUC  = 0.763
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[83 59]
+ [24 93]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.776     0.585     0.667       142
+           1      0.612     0.795     0.691       117
+
+    accuracy                          0.680       259
+   macro avg      0.694     0.690     0.679       259
+weighted avg      0.702     0.680     0.678       259
+
+  ✓ Saved training curves to figures/seed46/mlpseed46/training_curves.png
+  ✓ Saved ROC curve to figures/seed46/mlpseed46/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed46/mlpseed46/confusion_matrix.png
+  Test Accuracy: 0.680
+  Test F1: 0.691
+  Test ROC-AUC: 0.763
+
+================================================================================
+TRAINING GNN MODELS WITH 5 SEEDS (no early stopping)
+================================================================================
+
+################################################################################
+SEED 1/5: seed=42
+################################################################################
+
+--- Seed 42: GCN ---
+
+=== Training GCN-seed42 on device: cuda ===
+Epoch 001 | Loss=0.7651 | Train Acc=0.479, F1=0.628 | Val Acc=0.477, F1=0.620
+Epoch 020 | Loss=0.5825 | Train Acc=0.677, F1=0.636 | Val Acc=0.717, F1=0.681
+Epoch 040 | Loss=0.5544 | Train Acc=0.660, F1=0.681 | Val Acc=0.709, F1=0.731
+Epoch 060 | Loss=0.5200 | Train Acc=0.727, F1=0.639 | Val Acc=0.756, F1=0.680
+Epoch 080 | Loss=0.5024 | Train Acc=0.580, F1=0.673 | Val Acc=0.601, F1=0.681
+Epoch 100 | Loss=0.4774 | Train Acc=0.695, F1=0.532 | Val Acc=0.733, F1=0.601
+Epoch 120 | Loss=0.4558 | Train Acc=0.757, F1=0.770 | Val Acc=0.721, F1=0.739
+Epoch 140 | Loss=0.4379 | Train Acc=0.654, F1=0.717 | Val Acc=0.578, F1=0.660
+Epoch 160 | Loss=0.4071 | Train Acc=0.793, F1=0.788 | Val Acc=0.698, F1=0.702
+Epoch 180 | Loss=0.4073 | Train Acc=0.813, F1=0.803 | Val Acc=0.705, F1=0.703
+Epoch 200 | Loss=0.4042 | Train Acc=0.776, F1=0.787 | Val Acc=0.694, F1=0.717
+Epoch 220 | Loss=0.4000 | Train Acc=0.824, F1=0.785 | Val Acc=0.740, F1=0.679
+Epoch 240 | Loss=0.4013 | Train Acc=0.832, F1=0.804 | Val Acc=0.709, F1=0.664
+
+✓ Restored best model from validation F1=0.784
+
+✅ GCN-seed42 Final Test:
+  Accuracy = 0.695
+  F1-score = 0.713
+  ROC-AUC  = 0.807
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[82 60]
+ [19 98]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.812     0.577     0.675       142
+           1      0.620     0.838     0.713       117
+
+    accuracy                          0.695       259
+   macro avg      0.716     0.708     0.694       259
+weighted avg      0.725     0.695     0.692       259
+
+  ✓ Saved training curves to figures/seed42/gcnseed42/training_curves.png
+  ✓ Saved ROC curve to figures/seed42/gcnseed42/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed42/gcnseed42/confusion_matrix.png
+
+--- Seed 42: GraphSAGE ---
+
+=== Training GraphSAGE-seed42 on device: cuda ===
+Epoch 001 | Loss=0.7357 | Train Acc=0.450, F1=0.620 | Val Acc=0.450, F1=0.620
+Epoch 020 | Loss=0.6193 | Train Acc=0.667, F1=0.640 | Val Acc=0.690, F1=0.655
+Epoch 040 | Loss=0.5904 | Train Acc=0.676, F1=0.548 | Val Acc=0.698, F1=0.581
+Epoch 060 | Loss=0.5708 | Train Acc=0.691, F1=0.572 | Val Acc=0.698, F1=0.594
+Epoch 080 | Loss=0.5411 | Train Acc=0.695, F1=0.555 | Val Acc=0.736, F1=0.626
+Epoch 100 | Loss=0.5411 | Train Acc=0.716, F1=0.703 | Val Acc=0.744, F1=0.723
+Epoch 120 | Loss=0.5446 | Train Acc=0.695, F1=0.711 | Val Acc=0.729, F1=0.735
+Epoch 140 | Loss=0.5184 | Train Acc=0.721, F1=0.718 | Val Acc=0.744, F1=0.736
+Epoch 160 | Loss=0.5326 | Train Acc=0.751, F1=0.725 | Val Acc=0.756, F1=0.727
+Epoch 180 | Loss=0.5320 | Train Acc=0.743, F1=0.730 | Val Acc=0.756, F1=0.743
+Epoch 200 | Loss=0.5195 | Train Acc=0.774, F1=0.736 | Val Acc=0.744, F1=0.700
+Epoch 220 | Loss=0.5160 | Train Acc=0.770, F1=0.733 | Val Acc=0.752, F1=0.712
+Epoch 240 | Loss=0.5059 | Train Acc=0.770, F1=0.736 | Val Acc=0.760, F1=0.726
+
+✓ Restored best model from validation F1=0.748
+
+✅ GraphSAGE-seed42 Final Test:
+  Accuracy = 0.753
+  F1-score = 0.740
+  ROC-AUC  = 0.822
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[104  38]
+ [ 26  91]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.800     0.732     0.765       142
+           1      0.705     0.778     0.740       117
+
+    accuracy                          0.753       259
+   macro avg      0.753     0.755     0.752       259
+weighted avg      0.757     0.753     0.753       259
+
+  ✓ Saved training curves to figures/seed42/graphsageseed42/training_curves.png
+  ✓ Saved ROC curve to figures/seed42/graphsageseed42/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed42/graphsageseed42/confusion_matrix.png
+
+--- Seed 42: GAT ---
+
+=== Training GAT-seed42 on device: cuda ===
+Epoch 001 | Loss=0.7176 | Train Acc=0.526, F1=0.610 | Val Acc=0.585, F1=0.660
+Epoch 020 | Loss=0.6150 | Train Acc=0.655, F1=0.550 | Val Acc=0.663, F1=0.549
+Epoch 040 | Loss=0.6229 | Train Acc=0.621, F1=0.314 | Val Acc=0.647, F1=0.364
+Epoch 060 | Loss=0.6148 | Train Acc=0.607, F1=0.251 | Val Acc=0.647, F1=0.364
+Epoch 080 | Loss=0.6026 | Train Acc=0.611, F1=0.264 | Val Acc=0.647, F1=0.364
+Epoch 100 | Loss=0.6264 | Train Acc=0.605, F1=0.231 | Val Acc=0.636, F1=0.329
+Epoch 120 | Loss=0.6156 | Train Acc=0.614, F1=0.273 | Val Acc=0.651, F1=0.375
+Epoch 140 | Loss=0.6022 | Train Acc=0.618, F1=0.285 | Val Acc=0.655, F1=0.386
+Epoch 160 | Loss=0.6237 | Train Acc=0.627, F1=0.320 | Val Acc=0.671, F1=0.430
+Epoch 180 | Loss=0.6224 | Train Acc=0.629, F1=0.328 | Val Acc=0.671, F1=0.430
+Epoch 200 | Loss=0.6050 | Train Acc=0.618, F1=0.285 | Val Acc=0.659, F1=0.397
+Epoch 220 | Loss=0.6137 | Train Acc=0.618, F1=0.285 | Val Acc=0.659, F1=0.397
+Epoch 240 | Loss=0.6273 | Train Acc=0.628, F1=0.327 | Val Acc=0.671, F1=0.430
+
+✓ Restored best model from validation F1=0.754
+
+✅ GAT-seed42 Final Test:
+  Accuracy = 0.610
+  F1-score = 0.660
+  ROC-AUC  = 0.692
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[60 82]
+ [19 98]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.759     0.423     0.543       142
+           1      0.544     0.838     0.660       117
+
+    accuracy                          0.610       259
+   macro avg      0.652     0.630     0.601       259
+weighted avg      0.662     0.610     0.596       259
+
+  ✓ Saved training curves to figures/seed42/gatseed42/training_curves.png
+  ✓ Saved ROC curve to figures/seed42/gatseed42/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed42/gatseed42/confusion_matrix.png
+
+--- Seed 42: R-GCN ---
+
+=== Training R-GCN-seed42 on device: cuda ===
+Epoch 001 | Loss=0.7450 | Train Acc=0.450, F1=0.620 | Val Acc=0.450, F1=0.620
+Epoch 020 | Loss=0.6409 | Train Acc=0.603, F1=0.650 | Val Acc=0.678, F1=0.709
+Epoch 040 | Loss=0.6090 | Train Acc=0.672, F1=0.548 | Val Acc=0.702, F1=0.597
+Epoch 060 | Loss=0.5926 | Train Acc=0.691, F1=0.580 | Val Acc=0.705, F1=0.600
+Epoch 080 | Loss=0.5834 | Train Acc=0.713, F1=0.653 | Val Acc=0.748, F1=0.698
+Epoch 100 | Loss=0.5435 | Train Acc=0.722, F1=0.648 | Val Acc=0.733, F1=0.667
+Epoch 120 | Loss=0.5465 | Train Acc=0.739, F1=0.700 | Val Acc=0.756, F1=0.717
+Epoch 140 | Loss=0.5357 | Train Acc=0.749, F1=0.697 | Val Acc=0.744, F1=0.689
+Epoch 160 | Loss=0.5215 | Train Acc=0.761, F1=0.723 | Val Acc=0.752, F1=0.712
+Epoch 180 | Loss=0.5308 | Train Acc=0.755, F1=0.723 | Val Acc=0.748, F1=0.711
+Epoch 200 | Loss=0.5309 | Train Acc=0.758, F1=0.732 | Val Acc=0.748, F1=0.714
+Epoch 220 | Loss=0.5339 | Train Acc=0.761, F1=0.731 | Val Acc=0.748, F1=0.711
+Epoch 240 | Loss=0.5334 | Train Acc=0.758, F1=0.732 | Val Acc=0.748, F1=0.714
+
+✓ Restored best model from validation F1=0.721
+
+✅ R-GCN-seed42 Final Test:
+  Accuracy = 0.734
+  F1-score = 0.682
+  ROC-AUC  = 0.813
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[116  26]
+ [ 43  74]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.730     0.817     0.771       142
+           1      0.740     0.632     0.682       117
+
+    accuracy                          0.734       259
+   macro avg      0.735     0.725     0.726       259
+weighted avg      0.734     0.734     0.731       259
+
+  ✓ Saved training curves to figures/seed42/rgcnseed42/training_curves.png
+  ✓ Saved ROC curve to figures/seed42/rgcnseed42/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed42/rgcnseed42/confusion_matrix.png
+
+################################################################################
+SEED 2/5: seed=43
+################################################################################
+
+--- Seed 43: GCN ---
+
+=== Training GCN-seed43 on device: cuda ===
+Epoch 001 | Loss=0.7606 | Train Acc=0.450, F1=0.620 | Val Acc=0.450, F1=0.620
+Epoch 020 | Loss=0.5671 | Train Acc=0.699, F1=0.645 | Val Acc=0.702, F1=0.645
+Epoch 040 | Loss=0.5156 | Train Acc=0.695, F1=0.556 | Val Acc=0.694, F1=0.543
+Epoch 060 | Loss=0.5030 | Train Acc=0.725, F1=0.638 | Val Acc=0.764, F1=0.687
+Epoch 080 | Loss=0.4852 | Train Acc=0.738, F1=0.730 | Val Acc=0.702, F1=0.698
+Epoch 100 | Loss=0.4696 | Train Acc=0.747, F1=0.679 | Val Acc=0.748, F1=0.670
+Epoch 120 | Loss=0.4442 | Train Acc=0.704, F1=0.742 | Val Acc=0.647, F1=0.694
+Epoch 140 | Loss=0.4411 | Train Acc=0.664, F1=0.722 | Val Acc=0.589, F1=0.669
+Epoch 160 | Loss=0.4104 | Train Acc=0.791, F1=0.750 | Val Acc=0.771, F1=0.715
+Epoch 180 | Loss=0.4052 | Train Acc=0.789, F1=0.797 | Val Acc=0.686, F1=0.710
+Epoch 200 | Loss=0.4204 | Train Acc=0.814, F1=0.809 | Val Acc=0.733, F1=0.729
+Epoch 220 | Loss=0.4055 | Train Acc=0.809, F1=0.809 | Val Acc=0.709, F1=0.717
+Epoch 240 | Loss=0.4098 | Train Acc=0.818, F1=0.802 | Val Acc=0.771, F1=0.753
+
+✓ Restored best model from validation F1=0.765
+
+✅ GCN-seed43 Final Test:
+  Accuracy = 0.710
+  F1-score = 0.701
+  ROC-AUC  = 0.817
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[96 46]
+ [29 88]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.768     0.676     0.719       142
+           1      0.657     0.752     0.701       117
+
+    accuracy                          0.710       259
+   macro avg      0.712     0.714     0.710       259
+weighted avg      0.718     0.710     0.711       259
+
+  ✓ Saved training curves to figures/seed43/gcnseed43/training_curves.png
+  ✓ Saved ROC curve to figures/seed43/gcnseed43/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed43/gcnseed43/confusion_matrix.png
+
+--- Seed 43: GraphSAGE ---
+
+=== Training GraphSAGE-seed43 on device: cuda ===
+Epoch 001 | Loss=0.7483 | Train Acc=0.450, F1=0.620 | Val Acc=0.450, F1=0.620
+Epoch 020 | Loss=0.6104 | Train Acc=0.676, F1=0.673 | Val Acc=0.671, F1=0.674
+Epoch 040 | Loss=0.5829 | Train Acc=0.689, F1=0.624 | Val Acc=0.721, F1=0.664
+Epoch 060 | Loss=0.5575 | Train Acc=0.700, F1=0.612 | Val Acc=0.709, F1=0.615
+Epoch 080 | Loss=0.5319 | Train Acc=0.703, F1=0.574 | Val Acc=0.705, F1=0.563
+Epoch 100 | Loss=0.5343 | Train Acc=0.745, F1=0.703 | Val Acc=0.740, F1=0.697
+Epoch 120 | Loss=0.5295 | Train Acc=0.757, F1=0.723 | Val Acc=0.740, F1=0.705
+Epoch 140 | Loss=0.5112 | Train Acc=0.745, F1=0.738 | Val Acc=0.705, F1=0.701
+Epoch 160 | Loss=0.5100 | Train Acc=0.758, F1=0.730 | Val Acc=0.752, F1=0.724
+Epoch 180 | Loss=0.5097 | Train Acc=0.758, F1=0.731 | Val Acc=0.748, F1=0.721
+Epoch 200 | Loss=0.5208 | Train Acc=0.767, F1=0.732 | Val Acc=0.756, F1=0.720
+Epoch 220 | Loss=0.5174 | Train Acc=0.764, F1=0.739 | Val Acc=0.752, F1=0.726
+Epoch 240 | Loss=0.5015 | Train Acc=0.762, F1=0.739 | Val Acc=0.752, F1=0.726
+
+✓ Restored best model from validation F1=0.733
+
+✅ GraphSAGE-seed43 Final Test:
+  Accuracy = 0.734
+  F1-score = 0.696
+  ROC-AUC  = 0.804
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[111  31]
+ [ 38  79]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.745     0.782     0.763       142
+           1      0.718     0.675     0.696       117
+
+    accuracy                          0.734       259
+   macro avg      0.732     0.728     0.729       259
+weighted avg      0.733     0.734     0.733       259
+
+  ✓ Saved training curves to figures/seed43/graphsageseed43/training_curves.png
+  ✓ Saved ROC curve to figures/seed43/graphsageseed43/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed43/graphsageseed43/confusion_matrix.png
+
+--- Seed 43: GAT ---
+
+=== Training GAT-seed43 on device: cuda ===
+Epoch 001 | Loss=0.7525 | Train Acc=0.550, F1=0.000 | Val Acc=0.550, F1=0.000
+Epoch 020 | Loss=0.6679 | Train Acc=0.597, F1=0.208 | Val Acc=0.578, F1=0.128
+Epoch 040 | Loss=0.5997 | Train Acc=0.687, F1=0.643 | Val Acc=0.686, F1=0.640
+Epoch 060 | Loss=0.5825 | Train Acc=0.700, F1=0.608 | Val Acc=0.713, F1=0.619
+Epoch 080 | Loss=0.5735 | Train Acc=0.724, F1=0.674 | Val Acc=0.713, F1=0.657
+Epoch 100 | Loss=0.5600 | Train Acc=0.721, F1=0.680 | Val Acc=0.709, F1=0.675
+Epoch 120 | Loss=0.5585 | Train Acc=0.716, F1=0.699 | Val Acc=0.702, F1=0.696
+Epoch 140 | Loss=0.5321 | Train Acc=0.712, F1=0.705 | Val Acc=0.694, F1=0.695
+Epoch 160 | Loss=0.5341 | Train Acc=0.747, F1=0.682 | Val Acc=0.744, F1=0.686
+Epoch 180 | Loss=0.5210 | Train Acc=0.734, F1=0.714 | Val Acc=0.705, F1=0.696
+Epoch 200 | Loss=0.5253 | Train Acc=0.742, F1=0.655 | Val Acc=0.756, F1=0.677
+Epoch 220 | Loss=0.5285 | Train Acc=0.733, F1=0.697 | Val Acc=0.721, F1=0.697
+Epoch 240 | Loss=0.5294 | Train Acc=0.731, F1=0.698 | Val Acc=0.717, F1=0.695
+
+✓ Restored best model from validation F1=0.715
+
+✅ GAT-seed43 Final Test:
+  Accuracy = 0.730
+  F1-score = 0.735
+  ROC-AUC  = 0.820
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[92 50]
+ [20 97]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.821     0.648     0.724       142
+           1      0.660     0.829     0.735       117
+
+    accuracy                          0.730       259
+   macro avg      0.741     0.738     0.730       259
+weighted avg      0.748     0.730     0.729       259
+
+  ✓ Saved training curves to figures/seed43/gatseed43/training_curves.png
+  ✓ Saved ROC curve to figures/seed43/gatseed43/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed43/gatseed43/confusion_matrix.png
+
+--- Seed 43: R-GCN ---
+
+=== Training R-GCN-seed43 on device: cuda ===
+Epoch 001 | Loss=0.7300 | Train Acc=0.611, F1=0.664 | Val Acc=0.612, F1=0.664
+Epoch 020 | Loss=0.6167 | Train Acc=0.667, F1=0.669 | Val Acc=0.659, F1=0.667
+Epoch 040 | Loss=0.5715 | Train Acc=0.705, F1=0.670 | Val Acc=0.713, F1=0.678
+Epoch 060 | Loss=0.5640 | Train Acc=0.716, F1=0.674 | Val Acc=0.725, F1=0.679
+Epoch 080 | Loss=0.5502 | Train Acc=0.727, F1=0.650 | Val Acc=0.756, F1=0.683
+Epoch 100 | Loss=0.5367 | Train Acc=0.748, F1=0.693 | Val Acc=0.736, F1=0.676
+Epoch 120 | Loss=0.5329 | Train Acc=0.752, F1=0.683 | Val Acc=0.756, F1=0.690
+Epoch 140 | Loss=0.5125 | Train Acc=0.778, F1=0.750 | Val Acc=0.748, F1=0.714
+Epoch 160 | Loss=0.4942 | Train Acc=0.704, F1=0.728 | Val Acc=0.678, F1=0.707
+Epoch 180 | Loss=0.4979 | Train Acc=0.770, F1=0.749 | Val Acc=0.756, F1=0.743
+Epoch 200 | Loss=0.4826 | Train Acc=0.783, F1=0.769 | Val Acc=0.713, F1=0.702
+Epoch 220 | Loss=0.4953 | Train Acc=0.784, F1=0.737 | Val Acc=0.775, F1=0.726
+Epoch 240 | Loss=0.4651 | Train Acc=0.786, F1=0.739 | Val Acc=0.787, F1=0.742
+
+✓ Restored best model from validation F1=0.756
+
+✅ R-GCN-seed43 Final Test:
+  Accuracy = 0.753
+  F1-score = 0.709
+  ROC-AUC  = 0.827
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[117  25]
+ [ 39  78]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.750     0.824     0.785       142
+           1      0.757     0.667     0.709       117
+
+    accuracy                          0.753       259
+   macro avg      0.754     0.745     0.747       259
+weighted avg      0.753     0.753     0.751       259
+
+  ✓ Saved training curves to figures/seed43/rgcnseed43/training_curves.png
+  ✓ Saved ROC curve to figures/seed43/rgcnseed43/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed43/rgcnseed43/confusion_matrix.png
+
+################################################################################
+SEED 3/5: seed=44
+################################################################################
+
+--- Seed 44: GCN ---
+
+=== Training GCN-seed44 on device: cuda ===
+Epoch 001 | Loss=0.9004 | Train Acc=0.450, F1=0.620 | Val Acc=0.450, F1=0.620
+Epoch 020 | Loss=0.5574 | Train Acc=0.698, F1=0.641 | Val Acc=0.709, F1=0.615
+Epoch 040 | Loss=0.5251 | Train Acc=0.691, F1=0.548 | Val Acc=0.682, F1=0.487
+Epoch 060 | Loss=0.5204 | Train Acc=0.685, F1=0.510 | Val Acc=0.659, F1=0.421
+Epoch 080 | Loss=0.4725 | Train Acc=0.744, F1=0.698 | Val Acc=0.756, F1=0.677
+Epoch 100 | Loss=0.4634 | Train Acc=0.743, F1=0.639 | Val Acc=0.705, F1=0.558
+Epoch 120 | Loss=0.4620 | Train Acc=0.765, F1=0.764 | Val Acc=0.744, F1=0.716
+Epoch 140 | Loss=0.4486 | Train Acc=0.758, F1=0.663 | Val Acc=0.717, F1=0.578
+Epoch 160 | Loss=0.4490 | Train Acc=0.672, F1=0.436 | Val Acc=0.659, F1=0.413
+Epoch 180 | Loss=0.4351 | Train Acc=0.774, F1=0.782 | Val Acc=0.756, F1=0.747
+Epoch 200 | Loss=0.4380 | Train Acc=0.811, F1=0.779 | Val Acc=0.760, F1=0.690
+Epoch 220 | Loss=0.4117 | Train Acc=0.805, F1=0.801 | Val Acc=0.771, F1=0.749
+Epoch 240 | Loss=0.4055 | Train Acc=0.809, F1=0.769 | Val Acc=0.740, F1=0.656
+
+✓ Restored best model from validation F1=0.755
+
+✅ GCN-seed44 Final Test:
+  Accuracy = 0.757
+  F1-score = 0.751
+  ROC-AUC  = 0.841
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[101  41]
+ [ 22  95]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.821     0.711     0.762       142
+           1      0.699     0.812     0.751       117
+
+    accuracy                          0.757       259
+   macro avg      0.760     0.762     0.757       259
+weighted avg      0.766     0.757     0.757       259
+
+  ✓ Saved training curves to figures/seed44/gcnseed44/training_curves.png
+  ✓ Saved ROC curve to figures/seed44/gcnseed44/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed44/gcnseed44/confusion_matrix.png
+
+--- Seed 44: GraphSAGE ---
+
+=== Training GraphSAGE-seed44 on device: cuda ===
+Epoch 001 | Loss=0.7438 | Train Acc=0.450, F1=0.620 | Val Acc=0.450, F1=0.620
+Epoch 020 | Loss=0.6106 | Train Acc=0.686, F1=0.691 | Val Acc=0.624, F1=0.610
+Epoch 040 | Loss=0.5817 | Train Acc=0.709, F1=0.691 | Val Acc=0.651, F1=0.598
+Epoch 060 | Loss=0.5768 | Train Acc=0.712, F1=0.684 | Val Acc=0.682, F1=0.613
+Epoch 080 | Loss=0.5472 | Train Acc=0.720, F1=0.673 | Val Acc=0.717, F1=0.626
+Epoch 100 | Loss=0.5471 | Train Acc=0.739, F1=0.705 | Val Acc=0.733, F1=0.650
+Epoch 120 | Loss=0.5404 | Train Acc=0.744, F1=0.719 | Val Acc=0.709, F1=0.648
+Epoch 140 | Loss=0.5306 | Train Acc=0.739, F1=0.722 | Val Acc=0.709, F1=0.654
+Epoch 160 | Loss=0.5307 | Train Acc=0.743, F1=0.717 | Val Acc=0.721, F1=0.660
+Epoch 180 | Loss=0.5293 | Train Acc=0.744, F1=0.718 | Val Acc=0.729, F1=0.667
+Epoch 200 | Loss=0.5242 | Train Acc=0.747, F1=0.713 | Val Acc=0.740, F1=0.670
+Epoch 220 | Loss=0.5304 | Train Acc=0.747, F1=0.719 | Val Acc=0.725, F1=0.660
+Epoch 240 | Loss=0.5279 | Train Acc=0.744, F1=0.716 | Val Acc=0.729, F1=0.663
+
+✓ Restored best model from validation F1=0.673
+
+✅ GraphSAGE-seed44 Final Test:
+  Accuracy = 0.737
+  F1-score = 0.712
+  ROC-AUC  = 0.809
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[107  35]
+ [ 33  84]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.764     0.754     0.759       142
+           1      0.706     0.718     0.712       117
+
+    accuracy                          0.737       259
+   macro avg      0.735     0.736     0.735       259
+weighted avg      0.738     0.737     0.738       259
+
+  ✓ Saved training curves to figures/seed44/graphsageseed44/training_curves.png
+  ✓ Saved ROC curve to figures/seed44/graphsageseed44/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed44/graphsageseed44/confusion_matrix.png
+
+--- Seed 44: GAT ---
+
+=== Training GAT-seed44 on device: cuda ===
+Epoch 001 | Loss=0.7261 | Train Acc=0.534, F1=0.307 | Val Acc=0.581, F1=0.349
+Epoch 020 | Loss=0.6660 | Train Acc=0.671, F1=0.557 | Val Acc=0.643, F1=0.483
+Epoch 040 | Loss=0.6337 | Train Acc=0.565, F1=0.072 | Val Acc=0.562, F1=0.050
+Epoch 060 | Loss=0.6341 | Train Acc=0.570, F1=0.083 | Val Acc=0.570, F1=0.083
+Epoch 080 | Loss=0.6418 | Train Acc=0.587, F1=0.149 | Val Acc=0.585, F1=0.144
+Epoch 100 | Loss=0.6147 | Train Acc=0.581, F1=0.129 | Val Acc=0.578, F1=0.114
+Epoch 120 | Loss=0.5915 | Train Acc=0.572, F1=0.093 | Val Acc=0.570, F1=0.083
+Epoch 140 | Loss=0.6161 | Train Acc=0.581, F1=0.129 | Val Acc=0.578, F1=0.114
+Epoch 160 | Loss=0.6147 | Train Acc=0.578, F1=0.114 | Val Acc=0.578, F1=0.114
+Epoch 180 | Loss=0.6141 | Train Acc=0.581, F1=0.129 | Val Acc=0.578, F1=0.114
+Epoch 200 | Loss=0.6158 | Train Acc=0.583, F1=0.134 | Val Acc=0.578, F1=0.114
+Epoch 220 | Loss=0.6178 | Train Acc=0.583, F1=0.134 | Val Acc=0.578, F1=0.114
+Epoch 240 | Loss=0.6122 | Train Acc=0.583, F1=0.134 | Val Acc=0.578, F1=0.114
+
+✓ Restored best model from validation F1=0.650
+
+✅ GAT-seed44 Final Test:
+  Accuracy = 0.494
+  F1-score = 0.639
+  ROC-AUC  = 0.729
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[ 12 130]
+ [  1 116]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.923     0.085     0.155       142
+           1      0.472     0.991     0.639       117
+
+    accuracy                          0.494       259
+   macro avg      0.697     0.538     0.397       259
+weighted avg      0.719     0.494     0.374       259
+
+  ✓ Saved training curves to figures/seed44/gatseed44/training_curves.png
+  ✓ Saved ROC curve to figures/seed44/gatseed44/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed44/gatseed44/confusion_matrix.png
+
+--- Seed 44: R-GCN ---
+
+=== Training R-GCN-seed44 on device: cuda ===
+Epoch 001 | Loss=0.7296 | Train Acc=0.465, F1=0.626 | Val Acc=0.457, F1=0.620
+Epoch 020 | Loss=0.6042 | Train Acc=0.659, F1=0.676 | Val Acc=0.616, F1=0.612
+Epoch 040 | Loss=0.5787 | Train Acc=0.695, F1=0.621 | Val Acc=0.721, F1=0.613
+Epoch 060 | Loss=0.5685 | Train Acc=0.702, F1=0.645 | Val Acc=0.713, F1=0.622
+Epoch 080 | Loss=0.5618 | Train Acc=0.713, F1=0.671 | Val Acc=0.713, F1=0.626
+Epoch 100 | Loss=0.5460 | Train Acc=0.726, F1=0.695 | Val Acc=0.717, F1=0.637
+Epoch 120 | Loss=0.5400 | Train Acc=0.733, F1=0.707 | Val Acc=0.733, F1=0.663
+Epoch 140 | Loss=0.5286 | Train Acc=0.739, F1=0.715 | Val Acc=0.740, F1=0.682
+Epoch 160 | Loss=0.5410 | Train Acc=0.739, F1=0.701 | Val Acc=0.733, F1=0.653
+Epoch 180 | Loss=0.5291 | Train Acc=0.742, F1=0.716 | Val Acc=0.740, F1=0.685
+Epoch 200 | Loss=0.5295 | Train Acc=0.748, F1=0.731 | Val Acc=0.740, F1=0.688
+Epoch 220 | Loss=0.5302 | Train Acc=0.743, F1=0.722 | Val Acc=0.740, F1=0.685
+Epoch 240 | Loss=0.5421 | Train Acc=0.745, F1=0.722 | Val Acc=0.744, F1=0.689
+
+✓ Restored best model from validation F1=0.692
+
+✅ R-GCN-seed44 Final Test:
+  Accuracy = 0.714
+  F1-score = 0.686
+  ROC-AUC  = 0.787
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[104  38]
+ [ 36  81]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.743     0.732     0.738       142
+           1      0.681     0.692     0.686       117
+
+    accuracy                          0.714       259
+   macro avg      0.712     0.712     0.712       259
+weighted avg      0.715     0.714     0.714       259
+
+  ✓ Saved training curves to figures/seed44/rgcnseed44/training_curves.png
+  ✓ Saved ROC curve to figures/seed44/rgcnseed44/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed44/rgcnseed44/confusion_matrix.png
+
+################################################################################
+SEED 4/5: seed=45
+################################################################################
+
+--- Seed 45: GCN ---
+
+=== Training GCN-seed45 on device: cuda ===
+Epoch 001 | Loss=0.8662 | Train Acc=0.450, F1=0.620 | Val Acc=0.450, F1=0.620
+Epoch 020 | Loss=0.5563 | Train Acc=0.694, F1=0.565 | Val Acc=0.671, F1=0.530
+Epoch 040 | Loss=0.5249 | Train Acc=0.698, F1=0.552 | Val Acc=0.636, F1=0.447
+Epoch 060 | Loss=0.5063 | Train Acc=0.687, F1=0.527 | Val Acc=0.620, F1=0.402
+Epoch 080 | Loss=0.4783 | Train Acc=0.743, F1=0.701 | Val Acc=0.744, F1=0.692
+Epoch 100 | Loss=0.4565 | Train Acc=0.755, F1=0.738 | Val Acc=0.748, F1=0.721
+Epoch 120 | Loss=0.4268 | Train Acc=0.760, F1=0.769 | Val Acc=0.729, F1=0.731
+Epoch 140 | Loss=0.4149 | Train Acc=0.822, F1=0.784 | Val Acc=0.744, F1=0.676
+Epoch 160 | Loss=0.4113 | Train Acc=0.744, F1=0.609 | Val Acc=0.667, F1=0.449
+Epoch 180 | Loss=0.3876 | Train Acc=0.824, F1=0.789 | Val Acc=0.744, F1=0.680
+Epoch 200 | Loss=0.3937 | Train Acc=0.782, F1=0.791 | Val Acc=0.752, F1=0.756
+Epoch 220 | Loss=0.3828 | Train Acc=0.813, F1=0.808 | Val Acc=0.771, F1=0.761
+Epoch 240 | Loss=0.3750 | Train Acc=0.823, F1=0.766 | Val Acc=0.721, F1=0.609
+
+✓ Restored best model from validation F1=0.767
+
+✅ GCN-seed45 Final Test:
+  Accuracy = 0.749
+  F1-score = 0.726
+  ROC-AUC  = 0.850
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[108  34]
+ [ 31  86]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.777     0.761     0.769       142
+           1      0.717     0.735     0.726       117
+
+    accuracy                          0.749       259
+   macro avg      0.747     0.748     0.747       259
+weighted avg      0.750     0.749     0.749       259
+
+  ✓ Saved training curves to figures/seed45/gcnseed45/training_curves.png
+  ✓ Saved ROC curve to figures/seed45/gcnseed45/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed45/gcnseed45/confusion_matrix.png
+
+--- Seed 45: GraphSAGE ---
+
+=== Training GraphSAGE-seed45 on device: cuda ===
+Epoch 001 | Loss=0.7678 | Train Acc=0.450, F1=0.620 | Val Acc=0.450, F1=0.620
+Epoch 020 | Loss=0.6177 | Train Acc=0.667, F1=0.646 | Val Acc=0.694, F1=0.672
+Epoch 040 | Loss=0.5811 | Train Acc=0.702, F1=0.635 | Val Acc=0.686, F1=0.601
+Epoch 060 | Loss=0.5738 | Train Acc=0.711, F1=0.623 | Val Acc=0.674, F1=0.558
+Epoch 080 | Loss=0.5557 | Train Acc=0.734, F1=0.659 | Val Acc=0.678, F1=0.565
+Epoch 100 | Loss=0.5394 | Train Acc=0.744, F1=0.704 | Val Acc=0.733, F1=0.673
+Epoch 120 | Loss=0.5301 | Train Acc=0.756, F1=0.729 | Val Acc=0.740, F1=0.685
+Epoch 140 | Loss=0.5277 | Train Acc=0.771, F1=0.716 | Val Acc=0.748, F1=0.673
+Epoch 160 | Loss=0.5329 | Train Acc=0.769, F1=0.731 | Val Acc=0.752, F1=0.698
+Epoch 180 | Loss=0.5180 | Train Acc=0.769, F1=0.732 | Val Acc=0.752, F1=0.698
+Epoch 200 | Loss=0.5128 | Train Acc=0.760, F1=0.729 | Val Acc=0.756, F1=0.704
+Epoch 220 | Loss=0.5198 | Train Acc=0.765, F1=0.730 | Val Acc=0.756, F1=0.704
+Epoch 240 | Loss=0.5070 | Train Acc=0.758, F1=0.730 | Val Acc=0.756, F1=0.704
+
+✓ Restored best model from validation F1=0.716
+
+✅ GraphSAGE-seed45 Final Test:
+  Accuracy = 0.741
+  F1-score = 0.712
+  ROC-AUC  = 0.808
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[109  33]
+ [ 34  83]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.762     0.768     0.765       142
+           1      0.716     0.709     0.712       117
+
+    accuracy                          0.741       259
+   macro avg      0.739     0.739     0.739       259
+weighted avg      0.741     0.741     0.741       259
+
+  ✓ Saved training curves to figures/seed45/graphsageseed45/training_curves.png
+  ✓ Saved ROC curve to figures/seed45/graphsageseed45/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed45/graphsageseed45/confusion_matrix.png
+
+--- Seed 45: GAT ---
+
+=== Training GAT-seed45 on device: cuda ===
+Epoch 001 | Loss=0.7202 | Train Acc=0.464, F1=0.615 | Val Acc=0.461, F1=0.613
+Epoch 020 | Loss=0.6740 | Train Acc=0.669, F1=0.496 | Val Acc=0.632, F1=0.410
+Epoch 040 | Loss=0.6461 | Train Acc=0.683, F1=0.532 | Val Acc=0.632, F1=0.431
+Epoch 060 | Loss=0.6156 | Train Acc=0.685, F1=0.578 | Val Acc=0.667, F1=0.538
+Epoch 080 | Loss=0.6125 | Train Acc=0.702, F1=0.570 | Val Acc=0.671, F1=0.503
+Epoch 100 | Loss=0.5977 | Train Acc=0.700, F1=0.567 | Val Acc=0.667, F1=0.494
+Epoch 120 | Loss=0.6012 | Train Acc=0.699, F1=0.560 | Val Acc=0.655, F1=0.461
+Epoch 140 | Loss=0.6103 | Train Acc=0.703, F1=0.583 | Val Acc=0.686, F1=0.547
+Epoch 160 | Loss=0.6283 | Train Acc=0.696, F1=0.561 | Val Acc=0.671, F1=0.503
+Epoch 180 | Loss=0.6336 | Train Acc=0.696, F1=0.562 | Val Acc=0.671, F1=0.509
+Epoch 200 | Loss=0.6171 | Train Acc=0.696, F1=0.564 | Val Acc=0.674, F1=0.523
+Epoch 220 | Loss=0.6086 | Train Acc=0.699, F1=0.574 | Val Acc=0.674, F1=0.528
+Epoch 240 | Loss=0.6163 | Train Acc=0.696, F1=0.564 | Val Acc=0.674, F1=0.523
+
+✓ Restored best model from validation F1=0.632
+
+✅ GAT-seed45 Final Test:
+  Accuracy = 0.591
+  F1-score = 0.610
+  ROC-AUC  = 0.641
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[70 72]
+ [34 83]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.673     0.493     0.569       142
+           1      0.535     0.709     0.610       117
+
+    accuracy                          0.591       259
+   macro avg      0.604     0.601     0.590       259
+weighted avg      0.611     0.591     0.588       259
+
+  ✓ Saved training curves to figures/seed45/gatseed45/training_curves.png
+  ✓ Saved ROC curve to figures/seed45/gatseed45/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed45/gatseed45/confusion_matrix.png
+
+--- Seed 45: R-GCN ---
+
+=== Training R-GCN-seed45 on device: cuda ===
+Epoch 001 | Loss=0.7688 | Train Acc=0.519, F1=0.640 | Val Acc=0.523, F1=0.641
+Epoch 020 | Loss=0.6271 | Train Acc=0.636, F1=0.667 | Val Acc=0.632, F1=0.652
+Epoch 040 | Loss=0.5873 | Train Acc=0.711, F1=0.636 | Val Acc=0.678, F1=0.583
+Epoch 060 | Loss=0.5743 | Train Acc=0.712, F1=0.624 | Val Acc=0.674, F1=0.558
+Epoch 080 | Loss=0.5545 | Train Acc=0.733, F1=0.665 | Val Acc=0.674, F1=0.567
+Epoch 100 | Loss=0.5536 | Train Acc=0.753, F1=0.707 | Val Acc=0.709, F1=0.634
+Epoch 120 | Loss=0.5452 | Train Acc=0.743, F1=0.711 | Val Acc=0.721, F1=0.664
+Epoch 140 | Loss=0.5461 | Train Acc=0.760, F1=0.720 | Val Acc=0.713, F1=0.648
+Epoch 160 | Loss=0.5464 | Train Acc=0.761, F1=0.718 | Val Acc=0.717, F1=0.644
+Epoch 180 | Loss=0.5353 | Train Acc=0.756, F1=0.717 | Val Acc=0.717, F1=0.647
+Epoch 200 | Loss=0.5225 | Train Acc=0.755, F1=0.717 | Val Acc=0.717, F1=0.647
+Epoch 220 | Loss=0.5422 | Train Acc=0.752, F1=0.716 | Val Acc=0.717, F1=0.654
+Epoch 240 | Loss=0.5367 | Train Acc=0.755, F1=0.717 | Val Acc=0.721, F1=0.654
+
+✓ Restored best model from validation F1=0.679
+
+✅ R-GCN-seed45 Final Test:
+  Accuracy = 0.718
+  F1-score = 0.689
+  ROC-AUC  = 0.794
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[105  37]
+ [ 36  81]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.745     0.739     0.742       142
+           1      0.686     0.692     0.689       117
+
+    accuracy                          0.718       259
+   macro avg      0.716     0.716     0.716       259
+weighted avg      0.718     0.718     0.718       259
+
+  ✓ Saved training curves to figures/seed45/rgcnseed45/training_curves.png
+  ✓ Saved ROC curve to figures/seed45/rgcnseed45/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed45/rgcnseed45/confusion_matrix.png
+
+################################################################################
+SEED 5/5: seed=46
+################################################################################
+
+--- Seed 46: GCN ---
+
+=== Training GCN-seed46 on device: cuda ===
+Epoch 001 | Loss=0.7987 | Train Acc=0.450, F1=0.620 | Val Acc=0.450, F1=0.620
+Epoch 020 | Loss=0.5624 | Train Acc=0.689, F1=0.655 | Val Acc=0.674, F1=0.638
+Epoch 040 | Loss=0.5200 | Train Acc=0.580, F1=0.133 | Val Acc=0.597, F1=0.188
+Epoch 060 | Loss=0.5166 | Train Acc=0.745, F1=0.646 | Val Acc=0.702, F1=0.593
+Epoch 080 | Loss=0.4744 | Train Acc=0.696, F1=0.718 | Val Acc=0.667, F1=0.693
+Epoch 100 | Loss=0.4562 | Train Acc=0.708, F1=0.722 | Val Acc=0.671, F1=0.691
+Epoch 120 | Loss=0.4392 | Train Acc=0.603, F1=0.215 | Val Acc=0.612, F1=0.242
+Epoch 140 | Loss=0.4285 | Train Acc=0.801, F1=0.756 | Val Acc=0.736, F1=0.688
+Epoch 160 | Loss=0.4062 | Train Acc=0.678, F1=0.467 | Val Acc=0.620, F1=0.347
+Epoch 180 | Loss=0.3925 | Train Acc=0.832, F1=0.812 | Val Acc=0.740, F1=0.715
+Epoch 200 | Loss=0.3820 | Train Acc=0.810, F1=0.747 | Val Acc=0.690, F1=0.588
+Epoch 220 | Loss=0.3848 | Train Acc=0.836, F1=0.812 | Val Acc=0.717, F1=0.678
+Epoch 240 | Loss=0.3732 | Train Acc=0.845, F1=0.821 | Val Acc=0.713, F1=0.678
+
+✓ Restored best model from validation F1=0.718
+
+✅ GCN-seed46 Final Test:
+  Accuracy = 0.734
+  F1-score = 0.673
+  ROC-AUC  = 0.820
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[119  23]
+ [ 46  71]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.721     0.838     0.775       142
+           1      0.755     0.607     0.673       117
+
+    accuracy                          0.734       259
+   macro avg      0.738     0.722     0.724       259
+weighted avg      0.737     0.734     0.729       259
+
+  ✓ Saved training curves to figures/seed46/gcnseed46/training_curves.png
+  ✓ Saved ROC curve to figures/seed46/gcnseed46/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed46/gcnseed46/confusion_matrix.png
+
+--- Seed 46: GraphSAGE ---
+
+=== Training GraphSAGE-seed46 on device: cuda ===
+Epoch 001 | Loss=0.7326 | Train Acc=0.450, F1=0.620 | Val Acc=0.450, F1=0.620
+Epoch 020 | Loss=0.6013 | Train Acc=0.668, F1=0.635 | Val Acc=0.667, F1=0.648
+Epoch 040 | Loss=0.5797 | Train Acc=0.713, F1=0.636 | Val Acc=0.682, F1=0.602
+Epoch 060 | Loss=0.5611 | Train Acc=0.720, F1=0.619 | Val Acc=0.698, F1=0.585
+Epoch 080 | Loss=0.5342 | Train Acc=0.722, F1=0.621 | Val Acc=0.690, F1=0.570
+Epoch 100 | Loss=0.5335 | Train Acc=0.756, F1=0.713 | Val Acc=0.717, F1=0.673
+Epoch 120 | Loss=0.5250 | Train Acc=0.762, F1=0.727 | Val Acc=0.709, F1=0.675
+Epoch 140 | Loss=0.5214 | Train Acc=0.745, F1=0.725 | Val Acc=0.694, F1=0.680
+Epoch 160 | Loss=0.5144 | Train Acc=0.748, F1=0.723 | Val Acc=0.702, F1=0.680
+Epoch 180 | Loss=0.5210 | Train Acc=0.744, F1=0.726 | Val Acc=0.690, F1=0.677
+Epoch 200 | Loss=0.5194 | Train Acc=0.755, F1=0.733 | Val Acc=0.702, F1=0.686
+Epoch 220 | Loss=0.5145 | Train Acc=0.744, F1=0.725 | Val Acc=0.690, F1=0.677
+Epoch 240 | Loss=0.5284 | Train Acc=0.755, F1=0.733 | Val Acc=0.702, F1=0.683
+
+✓ Restored best model from validation F1=0.689
+
+✅ GraphSAGE-seed46 Final Test:
+  Accuracy = 0.737
+  F1-score = 0.702
+  ROC-AUC  = 0.830
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[111  31]
+ [ 37  80]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.750     0.782     0.766       142
+           1      0.721     0.684     0.702       117
+
+    accuracy                          0.737       259
+   macro avg      0.735     0.733     0.734       259
+weighted avg      0.737     0.737     0.737       259
+
+  ✓ Saved training curves to figures/seed46/graphsageseed46/training_curves.png
+  ✓ Saved ROC curve to figures/seed46/graphsageseed46/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed46/graphsageseed46/confusion_matrix.png
+
+--- Seed 46: GAT ---
+
+=== Training GAT-seed46 on device: cuda ===
+Epoch 001 | Loss=0.7195 | Train Acc=0.549, F1=0.006 | Val Acc=0.550, F1=0.017
+Epoch 020 | Loss=0.6290 | Train Acc=0.615, F1=0.665 | Val Acc=0.578, F1=0.643
+Epoch 040 | Loss=0.6093 | Train Acc=0.678, F1=0.515 | Val Acc=0.694, F1=0.543
+Epoch 060 | Loss=0.5973 | Train Acc=0.690, F1=0.540 | Val Acc=0.713, F1=0.589
+Epoch 080 | Loss=0.5674 | Train Acc=0.713, F1=0.650 | Val Acc=0.713, F1=0.664
+Epoch 100 | Loss=0.5671 | Train Acc=0.717, F1=0.650 | Val Acc=0.713, F1=0.654
+Epoch 120 | Loss=0.5711 | Train Acc=0.708, F1=0.678 | Val Acc=0.709, F1=0.689
+Epoch 140 | Loss=0.5710 | Train Acc=0.716, F1=0.682 | Val Acc=0.717, F1=0.692
+Epoch 160 | Loss=0.5604 | Train Acc=0.718, F1=0.653 | Val Acc=0.725, F1=0.667
+Epoch 180 | Loss=0.5923 | Train Acc=0.712, F1=0.669 | Val Acc=0.713, F1=0.681
+Epoch 200 | Loss=0.5621 | Train Acc=0.717, F1=0.666 | Val Acc=0.709, F1=0.667
+Epoch 220 | Loss=0.5707 | Train Acc=0.722, F1=0.667 | Val Acc=0.705, F1=0.658
+Epoch 240 | Loss=0.5731 | Train Acc=0.712, F1=0.666 | Val Acc=0.717, F1=0.681
+
+✓ Restored best model from validation F1=0.692
+
+✅ GAT-seed46 Final Test:
+  Accuracy = 0.745
+  F1-score = 0.697
+  ROC-AUC  = 0.819
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[117  25]
+ [ 41  76]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.741     0.824     0.780       142
+           1      0.752     0.650     0.697       117
+
+    accuracy                          0.745       259
+   macro avg      0.746     0.737     0.739       259
+weighted avg      0.746     0.745     0.743       259
+
+  ✓ Saved training curves to figures/seed46/gatseed46/training_curves.png
+  ✓ Saved ROC curve to figures/seed46/gatseed46/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed46/gatseed46/confusion_matrix.png
+
+--- Seed 46: R-GCN ---
+
+=== Training R-GCN-seed46 on device: cuda ===
+Epoch 001 | Loss=0.7733 | Train Acc=0.450, F1=0.620 | Val Acc=0.450, F1=0.620
+Epoch 020 | Loss=0.6174 | Train Acc=0.656, F1=0.661 | Val Acc=0.667, F1=0.674
+Epoch 040 | Loss=0.5989 | Train Acc=0.694, F1=0.630 | Val Acc=0.686, F1=0.623
+Epoch 060 | Loss=0.5828 | Train Acc=0.712, F1=0.652 | Val Acc=0.682, F1=0.617
+Epoch 080 | Loss=0.5611 | Train Acc=0.718, F1=0.668 | Val Acc=0.690, F1=0.640
+Epoch 100 | Loss=0.5430 | Train Acc=0.717, F1=0.673 | Val Acc=0.694, F1=0.658
+Epoch 120 | Loss=0.5315 | Train Acc=0.722, F1=0.687 | Val Acc=0.690, F1=0.658
+Epoch 140 | Loss=0.5420 | Train Acc=0.726, F1=0.700 | Val Acc=0.686, F1=0.661
+Epoch 160 | Loss=0.5422 | Train Acc=0.731, F1=0.695 | Val Acc=0.694, F1=0.667
+Epoch 180 | Loss=0.5547 | Train Acc=0.731, F1=0.704 | Val Acc=0.686, F1=0.661
+Epoch 200 | Loss=0.5368 | Train Acc=0.733, F1=0.701 | Val Acc=0.690, F1=0.664
+Epoch 220 | Loss=0.5368 | Train Acc=0.733, F1=0.701 | Val Acc=0.690, F1=0.664
+Epoch 240 | Loss=0.5411 | Train Acc=0.730, F1=0.702 | Val Acc=0.686, F1=0.661
+
+✓ Restored best model from validation F1=0.689
+
+✅ R-GCN-seed46 Final Test:
+  Accuracy = 0.664
+  F1-score = 0.659
+  ROC-AUC  = 0.729
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[88 54]
+ [33 84]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.727     0.620     0.669       142
+           1      0.609     0.718     0.659       117
+
+    accuracy                          0.664       259
+   macro avg      0.668     0.669     0.664       259
+weighted avg      0.674     0.664     0.665       259
+
+  ✓ Saved training curves to figures/seed46/rgcnseed46/training_curves.png
+  ✓ Saved ROC curve to figures/seed46/rgcnseed46/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed46/rgcnseed46/confusion_matrix.png
+
+================================================================================
+AGGREGATING RESULTS ACROSS SEEDS
+================================================================================
+✓ Saved aggregated results to output/model_comparison_results.csv
+✓ Saved per-class performance to output/per_class_performance.csv
+
+================================================================================
+FEATURE IMPORTANCE ANALYSIS
+================================================================================
+Running feature ablation study (50 epochs per feature, this may take a few minutes)...
+✓ Saved feature importance to output/feature_importance.csv
+
+Top 5 Most Important Features:
+Rank   | Feature                        |   Importance
+------------------------------------------------------
+1      | visit_density                  |       0.0386
+2      | patient_indicator              |       0.0386
+3      | total_events                   |       0.0386
+4      | events_per_visit               |       0.0386
+5      | procedure_diversity            |       0.0347
+
+================================================================================
+ERROR ANALYSIS (GCN, seed 42)
+================================================================================
+✓ Saved error analysis to output/error_analysis.csv
+
+Misclassification Summary:
+  Total test patients: 259
+  Misclassified: 79 (30.5%)
+  False Positives (predicted readmit, actually not): 60
+  False Negatives (predicted not readmit, actually did): 19
+
+================================================================================
+MODEL COMPARISON SUMMARY (TEST SET, n=5 seeds)
+================================================================================
+Model        |     Acc (mean±std) |      F1 (mean±std) |   ROC-AUC (mean±std)
+--------------------------------------------------------------------------------
+GCN          |        0.729±0.023 |        0.713±0.026 |          0.827±0.016
+GraphSAGE    |        0.741±0.007 |        0.712±0.015 |          0.815±0.010
+GAT          |        0.634±0.093 |        0.668±0.044 |          0.740±0.070
+R-GCN        |        0.717±0.030 |        0.685±0.016 |          0.790±0.034
+================================================================================
+
+================================================================================
+GENERATING COMPARATIVE VISUALIZATIONS (using seed 42 as representative)
+================================================================================
+
+✓ Saved model comparison to figures/model_comparison_metrics.png
+✓ Saved training curves comparison to figures/training_curves_comparison.png
+✓ Saved performance heatmap to figures/performance_heatmap.png
+
+================================================================================
+ABLATION STUDY - TESTING FEATURE & ARCHITECTURAL CONTRIBUTIONS
+================================================================================
+
+>>> Ablation: Baseline (256-dim, rich features)
+    Patient edges: False, Rich features: True, Hidden dim: 256
+
+=== Training GCN-Baseline (256-dim, rich features)-seed42 on device: cuda ===
+Epoch 001 | Loss=0.7651 | Train Acc=0.481, F1=0.628 | Val Acc=0.477, F1=0.620
+Epoch 020 | Loss=0.5801 | Train Acc=0.682, F1=0.645 | Val Acc=0.705, F1=0.675
+Epoch 040 | Loss=0.5458 | Train Acc=0.671, F1=0.470 | Val Acc=0.721, F1=0.576
+Epoch 060 | Loss=0.5140 | Train Acc=0.572, F1=0.108 | Val Acc=0.601, F1=0.202
+Epoch 080 | Loss=0.4895 | Train Acc=0.605, F1=0.688 | Val Acc=0.593, F1=0.677
+Epoch 100 | Loss=0.4709 | Train Acc=0.659, F1=0.400 | Val Acc=0.694, F1=0.490
+Epoch 120 | Loss=0.4489 | Train Acc=0.725, F1=0.747 | Val Acc=0.709, F1=0.729
+Epoch 140 | Loss=0.4403 | Train Acc=0.800, F1=0.793 | Val Acc=0.713, F1=0.718
+Epoch 160 | Loss=0.4018 | Train Acc=0.814, F1=0.790 | Val Acc=0.729, F1=0.701
+
+⚠ Early stopping triggered at epoch 166 (patience=70)
+  Best validation F1: 0.782
+
+✓ Restored best model from validation F1=0.782
+
+✅ GCN-Baseline (256-dim, rich features)-seed42 Final Test:
+  Accuracy = 0.757
+  F1-score = 0.732
+  ROC-AUC  = 0.833
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[110  32]
+ [ 31  86]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.780     0.775     0.777       142
+           1      0.729     0.735     0.732       117
+
+    accuracy                          0.757       259
+   macro avg      0.754     0.755     0.755       259
+weighted avg      0.757     0.757     0.757       259
+
+  ✓ Saved training curves to figures/seed42/gcnbaseline_(256dim,_rich_features)seed42/training_curves.png
+  ✓ Saved ROC curve to figures/seed42/gcnbaseline_(256dim,_rich_features)seed42/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed42/gcnbaseline_(256dim,_rich_features)seed42/confusion_matrix.png
+
+=== Training GCN-Baseline (256-dim, rich features)-seed43 on device: cuda ===
+Epoch 001 | Loss=0.7606 | Train Acc=0.450, F1=0.620 | Val Acc=0.450, F1=0.620
+Epoch 020 | Loss=0.5679 | Train Acc=0.696, F1=0.639 | Val Acc=0.709, F1=0.648
+Epoch 040 | Loss=0.5052 | Train Acc=0.632, F1=0.368 | Val Acc=0.624, F1=0.349
+Epoch 060 | Loss=0.5024 | Train Acc=0.696, F1=0.728 | Val Acc=0.667, F1=0.695
+Epoch 080 | Loss=0.4844 | Train Acc=0.694, F1=0.543 | Val Acc=0.705, F1=0.548
+Epoch 100 | Loss=0.4852 | Train Acc=0.743, F1=0.740 | Val Acc=0.717, F1=0.716
+Epoch 120 | Loss=0.4505 | Train Acc=0.751, F1=0.761 | Val Acc=0.678, F1=0.691
+Epoch 140 | Loss=0.4510 | Train Acc=0.727, F1=0.755 | Val Acc=0.671, F1=0.702
+Epoch 160 | Loss=0.4141 | Train Acc=0.779, F1=0.783 | Val Acc=0.713, F1=0.713
+Epoch 180 | Loss=0.4111 | Train Acc=0.755, F1=0.776 | Val Acc=0.643, F1=0.689
+Epoch 200 | Loss=0.4076 | Train Acc=0.818, F1=0.815 | Val Acc=0.752, F1=0.748
+Epoch 220 | Loss=0.3953 | Train Acc=0.819, F1=0.813 | Val Acc=0.740, F1=0.731
+Epoch 240 | Loss=0.3936 | Train Acc=0.822, F1=0.815 | Val Acc=0.740, F1=0.733
+
+✓ Restored best model from validation F1=0.769
+
+✅ GCN-Baseline (256-dim, rich features)-seed43 Final Test:
+  Accuracy = 0.726
+  F1-score = 0.705
+  ROC-AUC  = 0.828
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[103  39]
+ [ 32  85]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.763     0.725     0.744       142
+           1      0.685     0.726     0.705       117
+
+    accuracy                          0.726       259
+   macro avg      0.724     0.726     0.725       259
+weighted avg      0.728     0.726     0.726       259
+
+  ✓ Saved training curves to figures/seed43/gcnbaseline_(256dim,_rich_features)seed43/training_curves.png
+  ✓ Saved ROC curve to figures/seed43/gcnbaseline_(256dim,_rich_features)seed43/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed43/gcnbaseline_(256dim,_rich_features)seed43/confusion_matrix.png
+
+=== Training GCN-Baseline (256-dim, rich features)-seed44 on device: cuda ===
+Epoch 001 | Loss=0.9004 | Train Acc=0.450, F1=0.620 | Val Acc=0.450, F1=0.620
+Epoch 020 | Loss=0.5565 | Train Acc=0.700, F1=0.668 | Val Acc=0.702, F1=0.632
+Epoch 040 | Loss=0.5260 | Train Acc=0.695, F1=0.558 | Val Acc=0.682, F1=0.494
+Epoch 060 | Loss=0.5163 | Train Acc=0.740, F1=0.683 | Val Acc=0.740, F1=0.649
+Epoch 080 | Loss=0.4823 | Train Acc=0.685, F1=0.719 | Val Acc=0.659, F1=0.681
+Epoch 100 | Loss=0.4639 | Train Acc=0.765, F1=0.717 | Val Acc=0.748, F1=0.667
+Epoch 120 | Loss=0.4547 | Train Acc=0.751, F1=0.652 | Val Acc=0.721, F1=0.596
+Epoch 140 | Loss=0.4349 | Train Acc=0.724, F1=0.575 | Val Acc=0.690, F1=0.512
+Epoch 160 | Loss=0.4434 | Train Acc=0.712, F1=0.548 | Val Acc=0.682, F1=0.481
+Epoch 180 | Loss=0.4251 | Train Acc=0.740, F1=0.764 | Val Acc=0.713, F1=0.718
+Epoch 200 | Loss=0.4150 | Train Acc=0.793, F1=0.734 | Val Acc=0.725, F1=0.620
+Epoch 220 | Loss=0.3943 | Train Acc=0.700, F1=0.742 | Val Acc=0.674, F1=0.708
+Epoch 240 | Loss=0.4053 | Train Acc=0.806, F1=0.797 | Val Acc=0.791, F1=0.759
+
+✓ Restored best model from validation F1=0.759
+
+✅ GCN-Baseline (256-dim, rich features)-seed44 Final Test:
+  Accuracy = 0.764
+  F1-score = 0.753
+  ROC-AUC  = 0.833
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[105  37]
+ [ 24  93]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.814     0.739     0.775       142
+           1      0.715     0.795     0.753       117
+
+    accuracy                          0.764       259
+   macro avg      0.765     0.767     0.764       259
+weighted avg      0.769     0.764     0.765       259
+
+  ✓ Saved training curves to figures/seed44/gcnbaseline_(256dim,_rich_features)seed44/training_curves.png
+  ✓ Saved ROC curve to figures/seed44/gcnbaseline_(256dim,_rich_features)seed44/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed44/gcnbaseline_(256dim,_rich_features)seed44/confusion_matrix.png
+
+=== Training GCN-Baseline (256-dim, rich features)-seed45 on device: cuda ===
+Epoch 001 | Loss=0.8662 | Train Acc=0.450, F1=0.620 | Val Acc=0.450, F1=0.620
+Epoch 020 | Loss=0.5582 | Train Acc=0.691, F1=0.566 | Val Acc=0.667, F1=0.527
+Epoch 040 | Loss=0.5196 | Train Acc=0.720, F1=0.609 | Val Acc=0.643, F1=0.465
+Epoch 060 | Loss=0.5083 | Train Acc=0.722, F1=0.607 | Val Acc=0.651, F1=0.471
+Epoch 080 | Loss=0.4928 | Train Acc=0.664, F1=0.706 | Val Acc=0.674, F1=0.706
+Epoch 100 | Loss=0.4758 | Train Acc=0.757, F1=0.745 | Val Acc=0.756, F1=0.730
+Epoch 120 | Loss=0.4543 | Train Acc=0.748, F1=0.756 | Val Acc=0.760, F1=0.758
+Epoch 140 | Loss=0.4470 | Train Acc=0.798, F1=0.759 | Val Acc=0.764, F1=0.708
+Epoch 160 | Loss=0.4192 | Train Acc=0.739, F1=0.761 | Val Acc=0.744, F1=0.761
+Epoch 180 | Loss=0.4059 | Train Acc=0.804, F1=0.770 | Val Acc=0.748, F1=0.695
+Epoch 200 | Loss=0.3937 | Train Acc=0.801, F1=0.794 | Val Acc=0.764, F1=0.743
+Epoch 220 | Loss=0.3928 | Train Acc=0.822, F1=0.808 | Val Acc=0.791, F1=0.771
+
+⚠ Early stopping triggered at epoch 222 (patience=70)
+  Best validation F1: 0.783
+
+✓ Restored best model from validation F1=0.783
+
+✅ GCN-Baseline (256-dim, rich features)-seed45 Final Test:
+  Accuracy = 0.722
+  F1-score = 0.727
+  ROC-AUC  = 0.841
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[91 51]
+ [21 96]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.812     0.641     0.717       142
+           1      0.653     0.821     0.727       117
+
+    accuracy                          0.722       259
+   macro avg      0.733     0.731     0.722       259
+weighted avg      0.740     0.722     0.721       259
+
+  ✓ Saved training curves to figures/seed45/gcnbaseline_(256dim,_rich_features)seed45/training_curves.png
+  ✓ Saved ROC curve to figures/seed45/gcnbaseline_(256dim,_rich_features)seed45/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed45/gcnbaseline_(256dim,_rich_features)seed45/confusion_matrix.png
+
+=== Training GCN-Baseline (256-dim, rich features)-seed46 on device: cuda ===
+Epoch 001 | Loss=0.7987 | Train Acc=0.450, F1=0.620 | Val Acc=0.450, F1=0.620
+Epoch 020 | Loss=0.5644 | Train Acc=0.699, F1=0.656 | Val Acc=0.682, F1=0.643
+Epoch 040 | Loss=0.5229 | Train Acc=0.603, F1=0.249 | Val Acc=0.640, F1=0.331
+Epoch 060 | Loss=0.5205 | Train Acc=0.740, F1=0.712 | Val Acc=0.717, F1=0.692
+Epoch 080 | Loss=0.4742 | Train Acc=0.587, F1=0.669 | Val Acc=0.566, F1=0.659
+Epoch 100 | Loss=0.4970 | Train Acc=0.702, F1=0.518 | Val Acc=0.686, F1=0.484
+Epoch 120 | Loss=0.4438 | Train Acc=0.650, F1=0.368 | Val Acc=0.624, F1=0.292
+Epoch 140 | Loss=0.4254 | Train Acc=0.740, F1=0.750 | Val Acc=0.702, F1=0.705
+
+⚠ Early stopping triggered at epoch 160 (patience=70)
+  Best validation F1: 0.717
+
+✓ Restored best model from validation F1=0.717
+
+✅ GCN-Baseline (256-dim, rich features)-seed46 Final Test:
+  Accuracy = 0.726
+  F1-score = 0.684
+  ROC-AUC  = 0.819
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[111  31]
+ [ 40  77]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.735     0.782     0.758       142
+           1      0.713     0.658     0.684       117
+
+    accuracy                          0.726       259
+   macro avg      0.724     0.720     0.721       259
+weighted avg      0.725     0.726     0.725       259
+
+  ✓ Saved training curves to figures/seed46/gcnbaseline_(256dim,_rich_features)seed46/training_curves.png
+  ✓ Saved ROC curve to figures/seed46/gcnbaseline_(256dim,_rich_features)seed46/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed46/gcnbaseline_(256dim,_rich_features)seed46/confusion_matrix.png
+
+>>> Ablation: With Patient Edges
+    Patient edges: True, Rich features: True, Hidden dim: 256
+
+=== Training GCN-With Patient Edges-seed42 on device: cuda ===
+Epoch 001 | Loss=0.7694 | Train Acc=0.495, F1=0.631 | Val Acc=0.512, F1=0.634
+Epoch 020 | Loss=0.5821 | Train Acc=0.678, F1=0.651 | Val Acc=0.725, F1=0.705
+Epoch 040 | Loss=0.5450 | Train Acc=0.716, F1=0.622 | Val Acc=0.760, F1=0.680
+Epoch 060 | Loss=0.5130 | Train Acc=0.677, F1=0.685 | Val Acc=0.733, F1=0.742
+Epoch 080 | Loss=0.4961 | Train Acc=0.610, F1=0.688 | Val Acc=0.597, F1=0.681
+Epoch 100 | Loss=0.4705 | Train Acc=0.753, F1=0.688 | Val Acc=0.795, F1=0.762
+Epoch 120 | Loss=0.4533 | Train Acc=0.740, F1=0.742 | Val Acc=0.736, F1=0.744
+Epoch 140 | Loss=0.4547 | Train Acc=0.702, F1=0.742 | Val Acc=0.636, F1=0.685
+Epoch 160 | Loss=0.4355 | Train Acc=0.775, F1=0.721 | Val Acc=0.775, F1=0.726
+
+⚠ Early stopping triggered at epoch 169 (patience=70)
+  Best validation F1: 0.771
+
+✓ Restored best model from validation F1=0.771
+
+✅ GCN-With Patient Edges-seed42 Final Test:
+  Accuracy = 0.737
+  F1-score = 0.742
+  ROC-AUC  = 0.837
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[93 49]
+ [19 98]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.830     0.655     0.732       142
+           1      0.667     0.838     0.742       117
+
+    accuracy                          0.737       259
+   macro avg      0.749     0.746     0.737       259
+weighted avg      0.756     0.737     0.737       259
+
+  ✓ Saved training curves to figures/seed42/gcnwith_patient_edgesseed42/training_curves.png
+  ✓ Saved ROC curve to figures/seed42/gcnwith_patient_edgesseed42/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed42/gcnwith_patient_edgesseed42/confusion_matrix.png
+
+=== Training GCN-With Patient Edges-seed43 on device: cuda ===
+Epoch 001 | Loss=0.7627 | Train Acc=0.450, F1=0.620 | Val Acc=0.450, F1=0.620
+Epoch 020 | Loss=0.5750 | Train Acc=0.683, F1=0.662 | Val Acc=0.678, F1=0.650
+Epoch 040 | Loss=0.5261 | Train Acc=0.713, F1=0.709 | Val Acc=0.690, F1=0.677
+Epoch 060 | Loss=0.4883 | Train Acc=0.614, F1=0.680 | Val Acc=0.616, F1=0.684
+Epoch 080 | Loss=0.4812 | Train Acc=0.682, F1=0.723 | Val Acc=0.643, F1=0.689
+Epoch 100 | Loss=0.4537 | Train Acc=0.766, F1=0.714 | Val Acc=0.775, F1=0.704
+Epoch 120 | Loss=0.4316 | Train Acc=0.784, F1=0.744 | Val Acc=0.775, F1=0.724
+Epoch 140 | Loss=0.4126 | Train Acc=0.813, F1=0.813 | Val Acc=0.721, F1=0.725
+Epoch 160 | Loss=0.3836 | Train Acc=0.806, F1=0.811 | Val Acc=0.705, F1=0.714
+
+⚠ Early stopping triggered at epoch 164 (patience=70)
+  Best validation F1: 0.761
+
+✓ Restored best model from validation F1=0.761
+
+✅ GCN-With Patient Edges-seed43 Final Test:
+  Accuracy = 0.718
+  F1-score = 0.702
+  ROC-AUC  = 0.810
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[100  42]
+ [ 31  86]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.763     0.704     0.733       142
+           1      0.672     0.735     0.702       117
+
+    accuracy                          0.718       259
+   macro avg      0.718     0.720     0.717       259
+weighted avg      0.722     0.718     0.719       259
+
+  ✓ Saved training curves to figures/seed43/gcnwith_patient_edgesseed43/training_curves.png
+  ✓ Saved ROC curve to figures/seed43/gcnwith_patient_edgesseed43/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed43/gcnwith_patient_edgesseed43/confusion_matrix.png
+
+=== Training GCN-With Patient Edges-seed44 on device: cuda ===
+Epoch 001 | Loss=0.8971 | Train Acc=0.450, F1=0.620 | Val Acc=0.450, F1=0.620
+Epoch 020 | Loss=0.5533 | Train Acc=0.717, F1=0.658 | Val Acc=0.729, F1=0.620
+Epoch 040 | Loss=0.5212 | Train Acc=0.691, F1=0.709 | Val Acc=0.686, F1=0.690
+Epoch 060 | Loss=0.4933 | Train Acc=0.676, F1=0.704 | Val Acc=0.671, F1=0.682
+Epoch 080 | Loss=0.4674 | Train Acc=0.650, F1=0.706 | Val Acc=0.651, F1=0.688
+Epoch 100 | Loss=0.4451 | Train Acc=0.630, F1=0.698 | Val Acc=0.632, F1=0.680
+Epoch 120 | Loss=0.4263 | Train Acc=0.693, F1=0.705 | Val Acc=0.674, F1=0.677
+Epoch 140 | Loss=0.4023 | Train Acc=0.579, F1=0.124 | Val Acc=0.566, F1=0.082
+Epoch 160 | Loss=0.4045 | Train Acc=0.805, F1=0.796 | Val Acc=0.775, F1=0.748
+Epoch 180 | Loss=0.3857 | Train Acc=0.667, F1=0.724 | Val Acc=0.632, F1=0.684
+Epoch 200 | Loss=0.3526 | Train Acc=0.788, F1=0.803 | Val Acc=0.725, F1=0.734
+Epoch 220 | Loss=0.3240 | Train Acc=0.802, F1=0.746 | Val Acc=0.702, F1=0.597
+Epoch 240 | Loss=0.3351 | Train Acc=0.854, F1=0.832 | Val Acc=0.736, F1=0.667
+
+✓ Restored best model from validation F1=0.750
+
+✅ GCN-With Patient Edges-seed44 Final Test:
+  Accuracy = 0.734
+  F1-score = 0.736
+  ROC-AUC  = 0.837
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[94 48]
+ [21 96]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.817     0.662     0.732       142
+           1      0.667     0.821     0.736       117
+
+    accuracy                          0.734       259
+   macro avg      0.742     0.741     0.734       259
+weighted avg      0.749     0.734     0.733       259
+
+  ✓ Saved training curves to figures/seed44/gcnwith_patient_edgesseed44/training_curves.png
+  ✓ Saved ROC curve to figures/seed44/gcnwith_patient_edgesseed44/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed44/gcnwith_patient_edgesseed44/confusion_matrix.png
+
+=== Training GCN-With Patient Edges-seed45 on device: cuda ===
+Epoch 001 | Loss=0.8666 | Train Acc=0.450, F1=0.620 | Val Acc=0.450, F1=0.620
+Epoch 020 | Loss=0.5561 | Train Acc=0.698, F1=0.567 | Val Acc=0.667, F1=0.522
+Epoch 040 | Loss=0.5267 | Train Acc=0.711, F1=0.690 | Val Acc=0.736, F1=0.702
+Epoch 060 | Loss=0.4949 | Train Acc=0.724, F1=0.609 | Val Acc=0.643, F1=0.459
+Epoch 080 | Loss=0.4799 | Train Acc=0.633, F1=0.327 | Val Acc=0.601, F1=0.237
+Epoch 100 | Loss=0.4502 | Train Acc=0.778, F1=0.706 | Val Acc=0.702, F1=0.584
+Epoch 120 | Loss=0.4308 | Train Acc=0.643, F1=0.352 | Val Acc=0.593, F1=0.198
+Epoch 140 | Loss=0.3973 | Train Acc=0.788, F1=0.777 | Val Acc=0.740, F1=0.720
+Epoch 160 | Loss=0.4091 | Train Acc=0.780, F1=0.791 | Val Acc=0.744, F1=0.742
+Epoch 180 | Loss=0.3906 | Train Acc=0.824, F1=0.819 | Val Acc=0.756, F1=0.747
+Epoch 200 | Loss=0.3884 | Train Acc=0.776, F1=0.791 | Val Acc=0.729, F1=0.739
+Epoch 220 | Loss=0.3865 | Train Acc=0.824, F1=0.820 | Val Acc=0.775, F1=0.768
+Epoch 240 | Loss=0.3750 | Train Acc=0.835, F1=0.813 | Val Acc=0.771, F1=0.735
+
+✓ Restored best model from validation F1=0.776
+
+✅ GCN-With Patient Edges-seed45 Final Test:
+  Accuracy = 0.753
+  F1-score = 0.736
+  ROC-AUC  = 0.848
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[106  36]
+ [ 28  89]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.791     0.746     0.768       142
+           1      0.712     0.761     0.736       117
+
+    accuracy                          0.753       259
+   macro avg      0.752     0.754     0.752       259
+weighted avg      0.755     0.753     0.753       259
+
+  ✓ Saved training curves to figures/seed45/gcnwith_patient_edgesseed45/training_curves.png
+  ✓ Saved ROC curve to figures/seed45/gcnwith_patient_edgesseed45/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed45/gcnwith_patient_edgesseed45/confusion_matrix.png
+
+=== Training GCN-With Patient Edges-seed46 on device: cuda ===
+Epoch 001 | Loss=0.7978 | Train Acc=0.450, F1=0.620 | Val Acc=0.450, F1=0.620
+Epoch 020 | Loss=0.5678 | Train Acc=0.704, F1=0.643 | Val Acc=0.686, F1=0.633
+Epoch 040 | Loss=0.5249 | Train Acc=0.619, F1=0.286 | Val Acc=0.647, F1=0.355
+Epoch 060 | Loss=0.4979 | Train Acc=0.722, F1=0.595 | Val Acc=0.705, F1=0.573
+Epoch 080 | Loss=0.4669 | Train Acc=0.756, F1=0.732 | Val Acc=0.725, F1=0.710
+Epoch 100 | Loss=0.4662 | Train Acc=0.702, F1=0.628 | Val Acc=0.686, F1=0.630
+Epoch 120 | Loss=0.4387 | Train Acc=0.788, F1=0.752 | Val Acc=0.752, F1=0.717
+Epoch 140 | Loss=0.4267 | Train Acc=0.805, F1=0.792 | Val Acc=0.713, F1=0.697
+Epoch 160 | Loss=0.3855 | Train Acc=0.729, F1=0.578 | Val Acc=0.663, F1=0.479
+Epoch 180 | Loss=0.3716 | Train Acc=0.826, F1=0.791 | Val Acc=0.725, F1=0.682
+
+⚠ Early stopping triggered at epoch 188 (patience=70)
+  Best validation F1: 0.733
+
+✓ Restored best model from validation F1=0.733
+
+✅ GCN-With Patient Edges-seed46 Final Test:
+  Accuracy = 0.718
+  F1-score = 0.684
+  ROC-AUC  = 0.820
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[107  35]
+ [ 38  79]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.738     0.754     0.746       142
+           1      0.693     0.675     0.684       117
+
+    accuracy                          0.718       259
+   macro avg      0.715     0.714     0.715       259
+weighted avg      0.718     0.718     0.718       259
+
+  ✓ Saved training curves to figures/seed46/gcnwith_patient_edgesseed46/training_curves.png
+  ✓ Saved ROC curve to figures/seed46/gcnwith_patient_edgesseed46/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed46/gcnwith_patient_edgesseed46/confusion_matrix.png
+
+>>> Ablation: Simple Features
+    Patient edges: False, Rich features: False, Hidden dim: 256
+
+=== Training GCN-Simple Features-seed42 on device: cuda ===
+Epoch 001 | Loss=0.8794 | Train Acc=0.450, F1=0.620 | Val Acc=0.450, F1=0.620
+Epoch 020 | Loss=0.5942 | Train Acc=0.650, F1=0.644 | Val Acc=0.721, F1=0.727
+Epoch 040 | Loss=0.5999 | Train Acc=0.562, F1=0.076 | Val Acc=0.581, F1=0.143
+Epoch 060 | Loss=0.5795 | Train Acc=0.554, F1=0.028 | Val Acc=0.562, F1=0.050
+Epoch 080 | Loss=0.5698 | Train Acc=0.553, F1=0.011 | Val Acc=0.550, F1=0.017
+
+⚠ Early stopping triggered at epoch 90 (patience=70)
+  Best validation F1: 0.727
+
+✓ Restored best model from validation F1=0.727
+
+✅ GCN-Simple Features-seed42 Final Test:
+  Accuracy = 0.668
+  F1-score = 0.672
+  ROC-AUC  = 0.755
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[85 57]
+ [29 88]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.746     0.599     0.664       142
+           1      0.607     0.752     0.672       117
+
+    accuracy                          0.668       259
+   macro avg      0.676     0.675     0.668       259
+weighted avg      0.683     0.668     0.668       259
+
+  ✓ Saved training curves to figures/seed42/gcnsimple_featuresseed42/training_curves.png
+  ✓ Saved ROC curve to figures/seed42/gcnsimple_featuresseed42/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed42/gcnsimple_featuresseed42/confusion_matrix.png
+
+=== Training GCN-Simple Features-seed43 on device: cuda ===
+Epoch 001 | Loss=0.7800 | Train Acc=0.450, F1=0.620 | Val Acc=0.450, F1=0.620
+Epoch 020 | Loss=0.5914 | Train Acc=0.660, F1=0.680 | Val Acc=0.628, F1=0.657
+Epoch 040 | Loss=0.5754 | Train Acc=0.584, F1=0.166 | Val Acc=0.593, F1=0.173
+Epoch 060 | Loss=0.5717 | Train Acc=0.584, F1=0.166 | Val Acc=0.597, F1=0.188
+Epoch 080 | Loss=0.5769 | Train Acc=0.602, F1=0.230 | Val Acc=0.601, F1=0.226
+
+⚠ Early stopping triggered at epoch 86 (patience=70)
+  Best validation F1: 0.673
+
+✓ Restored best model from validation F1=0.673
+
+✅ GCN-Simple Features-seed43 Final Test:
+  Accuracy = 0.583
+  F1-score = 0.669
+  ROC-AUC  = 0.720
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[ 42 100]
+ [  8 109]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.840     0.296     0.438       142
+           1      0.522     0.932     0.669       117
+
+    accuracy                          0.583       259
+   macro avg      0.681     0.614     0.553       259
+weighted avg      0.696     0.583     0.542       259
+
+  ✓ Saved training curves to figures/seed43/gcnsimple_featuresseed43/training_curves.png
+  ✓ Saved ROC curve to figures/seed43/gcnsimple_featuresseed43/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed43/gcnsimple_featuresseed43/confusion_matrix.png
+
+=== Training GCN-Simple Features-seed44 on device: cuda ===
+Epoch 001 | Loss=0.8418 | Train Acc=0.550, F1=0.000 | Val Acc=0.550, F1=0.000
+Epoch 020 | Loss=0.5874 | Train Acc=0.676, F1=0.693 | Val Acc=0.659, F1=0.667
+Epoch 040 | Loss=0.5754 | Train Acc=0.629, F1=0.411 | Val Acc=0.651, F1=0.408
+Epoch 060 | Loss=0.5710 | Train Acc=0.640, F1=0.425 | Val Acc=0.636, F1=0.365
+Epoch 080 | Loss=0.5628 | Train Acc=0.640, F1=0.450 | Val Acc=0.655, F1=0.418
+
+⚠ Early stopping triggered at epoch 84 (patience=70)
+  Best validation F1: 0.673
+
+✓ Restored best model from validation F1=0.673
+
+✅ GCN-Simple Features-seed44 Final Test:
+  Accuracy = 0.541
+  F1-score = 0.653
+  ROC-AUC  = 0.718
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[ 28 114]
+ [  5 112]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.848     0.197     0.320       142
+           1      0.496     0.957     0.653       117
+
+    accuracy                          0.541       259
+   macro avg      0.672     0.577     0.487       259
+weighted avg      0.689     0.541     0.470       259
+
+  ✓ Saved training curves to figures/seed44/gcnsimple_featuresseed44/training_curves.png
+  ✓ Saved ROC curve to figures/seed44/gcnsimple_featuresseed44/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed44/gcnsimple_featuresseed44/confusion_matrix.png
+
+=== Training GCN-Simple Features-seed45 on device: cuda ===
+Epoch 001 | Loss=0.7576 | Train Acc=0.450, F1=0.620 | Val Acc=0.450, F1=0.620
+Epoch 020 | Loss=0.5878 | Train Acc=0.680, F1=0.648 | Val Acc=0.674, F1=0.644
+Epoch 040 | Loss=0.5851 | Train Acc=0.615, F1=0.310 | Val Acc=0.570, F1=0.213
+Epoch 060 | Loss=0.5819 | Train Acc=0.610, F1=0.271 | Val Acc=0.566, F1=0.176
+Epoch 080 | Loss=0.5624 | Train Acc=0.609, F1=0.259 | Val Acc=0.589, F1=0.232
+
+⚠ Early stopping triggered at epoch 87 (patience=70)
+  Best validation F1: 0.694
+
+✓ Restored best model from validation F1=0.694
+
+✅ GCN-Simple Features-seed45 Final Test:
+  Accuracy = 0.668
+  F1-score = 0.697
+  ROC-AUC  = 0.759
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[74 68]
+ [18 99]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.804     0.521     0.632       142
+           1      0.593     0.846     0.697       117
+
+    accuracy                          0.668       259
+   macro avg      0.699     0.684     0.665       259
+weighted avg      0.709     0.668     0.662       259
+
+  ✓ Saved training curves to figures/seed45/gcnsimple_featuresseed45/training_curves.png
+  ✓ Saved ROC curve to figures/seed45/gcnsimple_featuresseed45/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed45/gcnsimple_featuresseed45/confusion_matrix.png
+
+=== Training GCN-Simple Features-seed46 on device: cuda ===
+Epoch 001 | Loss=0.7506 | Train Acc=0.450, F1=0.620 | Val Acc=0.450, F1=0.620
+Epoch 020 | Loss=0.5897 | Train Acc=0.665, F1=0.654 | Val Acc=0.686, F1=0.680
+Epoch 040 | Loss=0.5751 | Train Acc=0.572, F1=0.108 | Val Acc=0.593, F1=0.173
+Epoch 060 | Loss=0.5755 | Train Acc=0.566, F1=0.082 | Val Acc=0.581, F1=0.129
+Epoch 080 | Loss=0.5552 | Train Acc=0.561, F1=0.045 | Val Acc=0.566, F1=0.067
+
+⚠ Early stopping triggered at epoch 88 (patience=70)
+  Best validation F1: 0.683
+
+✓ Restored best model from validation F1=0.683
+
+✅ GCN-Simple Features-seed46 Final Test:
+  Accuracy = 0.710
+  F1-score = 0.719
+  ROC-AUC  = 0.765
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[88 54]
+ [21 96]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.807     0.620     0.701       142
+           1      0.640     0.821     0.719       117
+
+    accuracy                          0.710       259
+   macro avg      0.724     0.720     0.710       259
+weighted avg      0.732     0.710     0.709       259
+
+  ✓ Saved training curves to figures/seed46/gcnsimple_featuresseed46/training_curves.png
+  ✓ Saved ROC curve to figures/seed46/gcnsimple_featuresseed46/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed46/gcnsimple_featuresseed46/confusion_matrix.png
+
+>>> Ablation: Smaller Architecture (128-dim)
+    Patient edges: False, Rich features: True, Hidden dim: 128
+
+=== Training GCN-Smaller Architecture (128-dim)-seed42 on device: cuda ===
+Epoch 001 | Loss=0.8221 | Train Acc=0.553, F1=0.011 | Val Acc=0.550, F1=0.000
+Epoch 020 | Loss=0.5799 | Train Acc=0.683, F1=0.572 | Val Acc=0.690, F1=0.579
+Epoch 040 | Loss=0.5712 | Train Acc=0.722, F1=0.661 | Val Acc=0.756, F1=0.707
+Epoch 060 | Loss=0.5320 | Train Acc=0.716, F1=0.623 | Val Acc=0.748, F1=0.670
+Epoch 080 | Loss=0.5127 | Train Acc=0.680, F1=0.470 | Val Acc=0.733, F1=0.582
+Epoch 100 | Loss=0.5110 | Train Acc=0.698, F1=0.532 | Val Acc=0.744, F1=0.621
+Epoch 120 | Loss=0.4999 | Train Acc=0.757, F1=0.703 | Val Acc=0.806, F1=0.769
+Epoch 140 | Loss=0.4959 | Train Acc=0.745, F1=0.726 | Val Acc=0.775, F1=0.766
+Epoch 160 | Loss=0.4848 | Train Acc=0.758, F1=0.692 | Val Acc=0.787, F1=0.737
+Epoch 180 | Loss=0.5180 | Train Acc=0.760, F1=0.691 | Val Acc=0.795, F1=0.746
+
+⚠ Early stopping triggered at epoch 184 (patience=70)
+  Best validation F1: 0.775
+
+✓ Restored best model from validation F1=0.775
+
+✅ GCN-Smaller Architecture (128-dim)-seed42 Final Test:
+  Accuracy = 0.776
+  F1-score = 0.739
+  ROC-AUC  = 0.845
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[119  23]
+ [ 35  82]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.773     0.838     0.804       142
+           1      0.781     0.701     0.739       117
+
+    accuracy                          0.776       259
+   macro avg      0.777     0.769     0.771       259
+weighted avg      0.776     0.776     0.775       259
+
+  ✓ Saved training curves to figures/seed42/gcnsmaller_architecture_(128dim)seed42/training_curves.png
+  ✓ Saved ROC curve to figures/seed42/gcnsmaller_architecture_(128dim)seed42/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed42/gcnsmaller_architecture_(128dim)seed42/confusion_matrix.png
+
+=== Training GCN-Smaller Architecture (128-dim)-seed43 on device: cuda ===
+Epoch 001 | Loss=0.7610 | Train Acc=0.450, F1=0.620 | Val Acc=0.450, F1=0.620
+Epoch 020 | Loss=0.5661 | Train Acc=0.704, F1=0.635 | Val Acc=0.729, F1=0.657
+Epoch 040 | Loss=0.5278 | Train Acc=0.667, F1=0.427 | Val Acc=0.647, F1=0.364
+Epoch 060 | Loss=0.4990 | Train Acc=0.645, F1=0.371 | Val Acc=0.609, F1=0.263
+Epoch 080 | Loss=0.5051 | Train Acc=0.745, F1=0.696 | Val Acc=0.775, F1=0.734
+Epoch 100 | Loss=0.4740 | Train Acc=0.738, F1=0.621 | Val Acc=0.702, F1=0.544
+Epoch 120 | Loss=0.4740 | Train Acc=0.745, F1=0.642 | Val Acc=0.694, F1=0.554
+Epoch 140 | Loss=0.4646 | Train Acc=0.744, F1=0.754 | Val Acc=0.694, F1=0.713
+Epoch 160 | Loss=0.4618 | Train Acc=0.743, F1=0.760 | Val Acc=0.678, F1=0.715
+Epoch 180 | Loss=0.4579 | Train Acc=0.758, F1=0.711 | Val Acc=0.767, F1=0.722
+Epoch 200 | Loss=0.4473 | Train Acc=0.774, F1=0.724 | Val Acc=0.771, F1=0.723
+Epoch 220 | Loss=0.4699 | Train Acc=0.784, F1=0.764 | Val Acc=0.767, F1=0.744
+Epoch 240 | Loss=0.4663 | Train Acc=0.762, F1=0.768 | Val Acc=0.709, F1=0.723
+
+✓ Restored best model from validation F1=0.756
+
+✅ GCN-Smaller Architecture (128-dim)-seed43 Final Test:
+  Accuracy = 0.772
+  F1-score = 0.759
+  ROC-AUC  = 0.846
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[107  35]
+ [ 24  93]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.817     0.754     0.784       142
+           1      0.727     0.795     0.759       117
+
+    accuracy                          0.772       259
+   macro avg      0.772     0.774     0.772       259
+weighted avg      0.776     0.772     0.773       259
+
+  ✓ Saved training curves to figures/seed43/gcnsmaller_architecture_(128dim)seed43/training_curves.png
+  ✓ Saved ROC curve to figures/seed43/gcnsmaller_architecture_(128dim)seed43/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed43/gcnsmaller_architecture_(128dim)seed43/confusion_matrix.png
+
+=== Training GCN-Smaller Architecture (128-dim)-seed44 on device: cuda ===
+Epoch 001 | Loss=0.7469 | Train Acc=0.452, F1=0.621 | Val Acc=0.453, F1=0.622
+Epoch 020 | Loss=0.5602 | Train Acc=0.705, F1=0.663 | Val Acc=0.713, F1=0.622
+Epoch 040 | Loss=0.5142 | Train Acc=0.729, F1=0.628 | Val Acc=0.721, F1=0.591
+Epoch 060 | Loss=0.5193 | Train Acc=0.749, F1=0.724 | Val Acc=0.752, F1=0.686
+Epoch 080 | Loss=0.5025 | Train Acc=0.696, F1=0.728 | Val Acc=0.690, F1=0.701
+Epoch 100 | Loss=0.4974 | Train Acc=0.771, F1=0.758 | Val Acc=0.779, F1=0.737
+Epoch 120 | Loss=0.4867 | Train Acc=0.764, F1=0.755 | Val Acc=0.760, F1=0.723
+Epoch 140 | Loss=0.4742 | Train Acc=0.745, F1=0.640 | Val Acc=0.725, F1=0.580
+Epoch 160 | Loss=0.4565 | Train Acc=0.764, F1=0.676 | Val Acc=0.736, F1=0.600
+Epoch 180 | Loss=0.4534 | Train Acc=0.786, F1=0.774 | Val Acc=0.775, F1=0.739
+
+⚠ Early stopping triggered at epoch 183 (patience=70)
+  Best validation F1: 0.750
+
+✓ Restored best model from validation F1=0.750
+
+✅ GCN-Smaller Architecture (128-dim)-seed44 Final Test:
+  Accuracy = 0.737
+  F1-score = 0.726
+  ROC-AUC  = 0.825
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[101  41]
+ [ 27  90]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.789     0.711     0.748       142
+           1      0.687     0.769     0.726       117
+
+    accuracy                          0.737       259
+   macro avg      0.738     0.740     0.737       259
+weighted avg      0.743     0.737     0.738       259
+
+  ✓ Saved training curves to figures/seed44/gcnsmaller_architecture_(128dim)seed44/training_curves.png
+  ✓ Saved ROC curve to figures/seed44/gcnsmaller_architecture_(128dim)seed44/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed44/gcnsmaller_architecture_(128dim)seed44/confusion_matrix.png
+
+=== Training GCN-Smaller Architecture (128-dim)-seed45 on device: cuda ===
+Epoch 001 | Loss=0.8435 | Train Acc=0.450, F1=0.620 | Val Acc=0.450, F1=0.620
+Epoch 020 | Loss=0.5725 | Train Acc=0.699, F1=0.668 | Val Acc=0.674, F1=0.628
+Epoch 040 | Loss=0.5347 | Train Acc=0.702, F1=0.557 | Val Acc=0.655, F1=0.486
+Epoch 060 | Loss=0.5211 | Train Acc=0.686, F1=0.488 | Val Acc=0.643, F1=0.387
+Epoch 080 | Loss=0.5037 | Train Acc=0.744, F1=0.720 | Val Acc=0.756, F1=0.720
+Epoch 100 | Loss=0.5358 | Train Acc=0.636, F1=0.322 | Val Acc=0.597, F1=0.200
+Epoch 120 | Loss=0.4816 | Train Acc=0.747, F1=0.751 | Val Acc=0.756, F1=0.747
+Epoch 140 | Loss=0.4663 | Train Acc=0.744, F1=0.754 | Val Acc=0.767, F1=0.764
+Epoch 160 | Loss=0.4604 | Train Acc=0.702, F1=0.512 | Val Acc=0.647, F1=0.372
+Epoch 180 | Loss=0.4810 | Train Acc=0.735, F1=0.756 | Val Acc=0.767, F1=0.774
+Epoch 200 | Loss=0.4458 | Train Acc=0.805, F1=0.767 | Val Acc=0.744, F1=0.676
+Epoch 220 | Loss=0.4414 | Train Acc=0.797, F1=0.746 | Val Acc=0.748, F1=0.667
+Epoch 240 | Loss=0.4384 | Train Acc=0.758, F1=0.772 | Val Acc=0.771, F1=0.774
+
+✓ Restored best model from validation F1=0.783
+
+✅ GCN-Smaller Architecture (128-dim)-seed45 Final Test:
+  Accuracy = 0.726
+  F1-score = 0.734
+  ROC-AUC  = 0.843
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[90 52]
+ [19 98]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.826     0.634     0.717       142
+           1      0.653     0.838     0.734       117
+
+    accuracy                          0.726       259
+   macro avg      0.740     0.736     0.726       259
+weighted avg      0.748     0.726     0.725       259
+
+  ✓ Saved training curves to figures/seed45/gcnsmaller_architecture_(128dim)seed45/training_curves.png
+  ✓ Saved ROC curve to figures/seed45/gcnsmaller_architecture_(128dim)seed45/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed45/gcnsmaller_architecture_(128dim)seed45/confusion_matrix.png
+
+=== Training GCN-Smaller Architecture (128-dim)-seed46 on device: cuda ===
+Epoch 001 | Loss=0.8960 | Train Acc=0.450, F1=0.620 | Val Acc=0.450, F1=0.620
+Epoch 020 | Loss=0.5710 | Train Acc=0.702, F1=0.617 | Val Acc=0.686, F1=0.605
+Epoch 040 | Loss=0.5335 | Train Acc=0.658, F1=0.412 | Val Acc=0.690, F1=0.487
+Epoch 060 | Loss=0.5127 | Train Acc=0.650, F1=0.698 | Val Acc=0.632, F1=0.686
+Epoch 080 | Loss=0.4837 | Train Acc=0.672, F1=0.705 | Val Acc=0.647, F1=0.689
+Epoch 100 | Loss=0.4711 | Train Acc=0.789, F1=0.750 | Val Acc=0.713, F1=0.670
+Epoch 120 | Loss=0.4718 | Train Acc=0.707, F1=0.728 | Val Acc=0.667, F1=0.693
+Epoch 140 | Loss=0.4593 | Train Acc=0.709, F1=0.729 | Val Acc=0.663, F1=0.684
+Epoch 160 | Loss=0.4455 | Train Acc=0.789, F1=0.749 | Val Acc=0.733, F1=0.691
+Epoch 180 | Loss=0.4528 | Train Acc=0.793, F1=0.731 | Val Acc=0.725, F1=0.650
+
+⚠ Early stopping triggered at epoch 181 (patience=70)
+  Best validation F1: 0.721
+
+✓ Restored best model from validation F1=0.721
+
+✅ GCN-Smaller Architecture (128-dim)-seed46 Final Test:
+  Accuracy = 0.764
+  F1-score = 0.751
+  ROC-AUC  = 0.850
+
+Confusion Matrix (Test) [rows=true, cols=pred]:
+[[106  36]
+ [ 25  92]]
+
+Classification Report (Test):
+              precision    recall  f1-score   support
+
+           0      0.809     0.746     0.777       142
+           1      0.719     0.786     0.751       117
+
+    accuracy                          0.764       259
+   macro avg      0.764     0.766     0.764       259
+weighted avg      0.768     0.764     0.765       259
+
+  ✓ Saved training curves to figures/seed46/gcnsmaller_architecture_(128dim)seed46/training_curves.png
+  ✓ Saved ROC curve to figures/seed46/gcnsmaller_architecture_(128dim)seed46/roc_curve.png
+  ✓ Saved confusion matrix to figures/seed46/gcnsmaller_architecture_(128dim)seed46/confusion_matrix.png
+
+================================================================================
+ABLATION STUDY RESULTS (GCN Model, n=5 seeds)
+================================================================================
+Configuration                       |     Acc (mean±std) |      F1 (mean±std) |   ROC-AUC (mean±std)
+----------------------------------------------------------------------------------------------------
+Baseline (256-dim, rich features)   |        0.739±0.018 |        0.720±0.024 |          0.831±0.007
+With Patient Edges                  |        0.732±0.013 |        0.720±0.023 |          0.830±0.013
+Simple Features                     |        0.634±0.062 |        0.682±0.023 |          0.743±0.020
+Smaller Architecture (128-dim)      |        0.755±0.020 |        0.742±0.012 |          0.842±0.009
+====================================================================================================
+
+✓ Saved ablation results to output/ablation_study_results.csv
+
+================================================================================
+DELIVERABLES COMPLETED:
+  ✓ Graph artifacts saved (node_list.csv, edge_list.csv, graph_statistics.csv)
+  ✓ Training visualizations saved (training curves, ROC, confusion matrix)
+  ✓ Multi-seed training completed (5 seeds per model)
+  ✓ Model comparison results saved (with mean±std across seeds)
+  ✓ Ablation study completed (4 configurations × 5 seeds = 20 runs)
+  ✓ All results exported for reporting
+  ✓ Console log saved to: output/training_log_20251209_190819.txt
+================================================================================
